@@ -1,593 +1,2150 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ROLETA DAS EMOÇÕES – MINHA JORNADA ATÉ A ESCOLA</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Canvas Confetti Library -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Missão Autonomia — Jogo Digital de Apoio ao Tabuleiro Físico</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- jsPDF for Clinical Session Report -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
-    <style>
-        body {
-            font-family: 'Nunito', sans-serif;
-            background: linear-gradient(135deg, #F0FDF4 0%, #FDF2F8 33%, #F3E8FF 66%, #FFF7ED 100%);
-            min-height: 100vh;
-        }
+  <style>
+    :root {
+      --navy: #102B50;
+      --deep-blue: #173B65;
+      --royal-blue: #2878CE;
+      --vibrant-blue: #3B91E5;
+      --light-blue: #DCEEFF;
+      --very-light-blue: #F1F7FD;
+      --white: #FFFFFF;
+      --text-main: #20344C;
+      --text-secondary: #71849B;
+    }
 
-        h1, h2, h3, .font-heading {
-            font-family: 'Fredoka', cursive;
-        }
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--very-light-blue);
+      color: var(--text-main);
+    }
 
-        /* Shadow & Glow Effects */
-        .wheel-shadow {
-            filter: drop-shadow(0px 12px 24px rgba(0, 0, 0, 0.15));
-        }
+    h1, h2, h3, h4, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
 
-        .btn-bounce:hover {
-            transform: translateY(-3px) scale(1.02);
-        }
-        
-        .btn-bounce:active {
-            transform: translateY(1px) scale(0.98);
-        }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #DCEEFF;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3B91E5;
+      border-radius: 999px;
+    }
 
-        /* Floating background items animation */
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-12px) rotate(5deg); }
-        }
+    @keyframes diceBounce {
+      0% { transform: scale(0.85) rotate(-8deg); }
+      50% { transform: scale(1.08) rotate(6deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .dice-pop {
+      animation: diceBounce 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
 
-        .animate-float {
-            animation: floatSlow 6s ease-in-out infinite;
-        }
-
-        .animate-float-delayed {
-            animation: floatSlow 7s ease-in-out 2s infinite;
-        }
-
-        /* Modal backdrop animation */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-
-        .modal-animate {
-            animation: fadeIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
-        }
-
-        /* Pointer pulse animation */
-        @keyframes pointerPulse {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(5px); }
-        }
-
-        .pointer-anim {
-            animation: pointerPulse 1.5s ease-in-out infinite;
-        }
-    </style>
+    @keyframes cardEnter {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card-animate {
+      animation: cardEnter 0.3s ease-out;
+    }
+  </style>
 </head>
-<body class="flex flex-col min-h-screen text-slate-700 relative overflow-x-hidden">
+<body class="min-h-screen flex flex-col selection:bg-[#DCEEFF] selection:text-[#102B50]">
 
-    <!-- Elementos Decorativos de Fundo (Ursinhos, Estrelas, Nuvens) -->
-    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0 opacity-40">
-        <i class="fa-solid fa-cloud text-white text-6xl absolute top-10 left-10 animate-float drop-shadow"></i>
-        <i class="fa-solid fa-cloud text-white text-8xl absolute top-28 right-16 animate-float-delayed drop-shadow"></i>
-        <i class="fa-solid fa-star text-amber-300 text-3xl absolute top-1/4 left-1/6 animate-pulse"></i>
-        <i class="fa-solid fa-heart text-pink-300 text-3xl absolute top-1/3 right-1/5 animate-pulse"></i>
-        <i class="fa-solid fa-bear-toy text-emerald-300 text-5xl absolute bottom-20 left-12 animate-float"></i>
-        <i class="fa-solid fa-school text-purple-300 text-5xl absolute bottom-24 right-12 animate-float-delayed"></i>
-        <i class="fa-solid fa-backpack text-orange-300 text-4xl absolute top-1/2 left-8 animate-float"></i>
-    </div>
-
-    <div class="container mx-auto px-4 py-6 flex-grow flex flex-col items-center justify-between relative z-10 max-w-5xl">
-        
-        <!-- Cabeçalho / Título do Site -->
-        <header class="text-center mb-4">
-            <div class="inline-flex items-center gap-2 bg-white/80 backdrop-blur px-4 py-1.5 rounded-full shadow-sm border border-emerald-100 text-emerald-700 text-sm font-bold mb-2">
-                <i class="fa-solid fa-face-smile text-amber-400 text-lg"></i>
-                Psicoterapia Infantil Lúdica
-            </div>
-            <h1 class="text-2xl sm:text-4xl md:text-5xl font-extrabold text-slate-800 tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-emerald-600 via-purple-600 to-orange-500 mb-1">
-                ROLETA DAS EMOÇÕES
-            </h1>
-            <h2 class="text-lg sm:text-2xl font-bold text-slate-600 font-heading">
-                MINHA JORNADA ATÉ A ESCOLA
-            </h2>
-            <p class="text-slate-500 font-semibold text-sm sm:text-base mt-1">
-                <i class="fa-solid fa-wand-magic-sparkles text-purple-400 mr-1"></i>
-                "Vamos girar e descobrir uma pergunta para conversar?"
-            </p>
-        </header>
-
-        <!-- Seção Principal: Roleta e Pointer -->
-        <main class="w-full flex flex-col items-center justify-center my-2">
-            
-            <div class="relative flex flex-col items-center justify-center">
-                
-                <!-- Ponteiro Fixo Superior -->
-                <div class="absolute -top-6 z-30 pointer-anim flex flex-col items-center drop-shadow-md">
-                    <div class="w-10 h-10 bg-amber-400 rounded-full border-4 border-white flex items-center justify-center text-white shadow-md">
-                        <i class="fa-solid fa-arrow-down text-xl text-amber-800"></i>
-                    </div>
-                    <div class="w-0 h-0 border-l-[14px] border-l-transparent border-r-[14px] border-r-transparent border-t-[20px] border-t-amber-400 -mt-2"></div>
-                </div>
-
-                <!-- Canvas da Roleta -->
-                <div class="wheel-shadow p-3 bg-white/90 rounded-full border-8 border-white backdrop-blur shadow-2xl relative">
-                    <canvas id="wheelCanvas" width="460" height="460" class="max-w-[320px] sm:max-w-[420px] md:max-w-[460px] h-auto cursor-pointer rounded-full transition-transform duration-300"></canvas>
-                    
-                    <!-- Botão Central Decorativo/Ursinho -->
-                    <div class="absolute inset-0 m-auto w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-full border-4 border-amber-300 shadow-lg flex items-center justify-center pointer-events-none z-20">
-                        <div class="w-12 h-12 sm:w-16 sm:h-16 bg-gradient-to-tr from-amber-100 to-amber-200 rounded-full flex items-center justify-center text-amber-600 text-2xl sm:text-3xl">
-                            <i class="fa-solid fa-paw"></i>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-            <!-- Controles da Roleta -->
-            <div class="mt-6 flex flex-col sm:flex-row items-center gap-4 w-full max-w-md justify-center">
-                <button id="spinBtn" onclick="spinWheel()" class="btn-bounce w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-white font-heading text-xl sm:text-2xl font-bold rounded-2xl shadow-lg hover:shadow-emerald-200 transition-all duration-200 flex items-center justify-center gap-3 border-b-4 border-emerald-700">
-                    <i class="fa-solid fa-rotate-right text-2xl"></i>
-                    <span>GIRAR A ROLETA</span>
-                </button>
-
-                <button id="resetBtn" onclick="resetQuestions()" class="btn-bounce px-5 py-4 bg-white hover:bg-slate-50 text-slate-600 font-bold rounded-2xl border-2 border-slate-200 shadow-sm hover:shadow transition-all duration-200 flex items-center justify-center gap-2 text-sm sm:text-base">
-                    <i class="fa-solid fa-arrow-rotate-left text-slate-400"></i>
-                    <span>REINICIAR PERGUNTAS</span>
-                </button>
-            </div>
-
-            <!-- Contador de Perguntas Sorvedas / Restantes -->
-            <div class="mt-4 flex items-center gap-2 bg-white/70 backdrop-blur px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-slate-600 border border-slate-200/60 shadow-sm">
-                <i class="fa-solid fa-list-check text-purple-500"></i>
-                <span id="counterText">Perguntas sorteadas: 0 / 24</span>
-            </div>
-
-        </main>
-
-        <!-- Legenda das Categorias -->
-        <footer class="w-full mt-6 grid grid-cols-2 md:grid-cols-5 gap-2.5 text-xs sm:text-sm font-bold">
-            <div class="bg-emerald-50 border-2 border-emerald-200 p-2.5 rounded-xl flex items-center gap-2 text-emerald-800 shadow-sm">
-                <div class="w-4 h-4 rounded-full bg-emerald-500 shrink-0"></div>
-                <div class="truncate">
-                    <span class="block text-[10px] text-emerald-600 uppercase font-extrabold">Verde (6)</span>
-                    <span>Emoções</span>
-                </div>
-            </div>
-
-            <div class="bg-pink-50 border-2 border-pink-200 p-2.5 rounded-xl flex items-center gap-2 text-pink-800 shadow-sm">
-                <div class="w-4 h-4 rounded-full bg-pink-500 shrink-0"></div>
-                <div class="truncate">
-                    <span class="block text-[10px] text-pink-600 uppercase font-extrabold">Rosa (6)</span>
-                    <span>Sobre a escola</span>
-                </div>
-            </div>
-
-            <div class="bg-purple-50 border-2 border-purple-200 p-2.5 rounded-xl flex items-center gap-2 text-purple-800 shadow-sm">
-                <div class="w-4 h-4 rounded-full bg-purple-500 shrink-0"></div>
-                <div class="truncate">
-                    <span class="block text-[10px] text-purple-600 uppercase font-extrabold">Roxo (6)</span>
-                    <span>Desafios difíceis</span>
-                </div>
-            </div>
-
-            <div class="bg-orange-50 border-2 border-orange-200 p-2.5 rounded-xl flex items-center gap-2 text-orange-800 shadow-sm">
-                <div class="w-4 h-4 rounded-full bg-orange-500 shrink-0"></div>
-                <div class="truncate">
-                    <span class="block text-[10px] text-orange-600 uppercase font-extrabold">Laranja (6)</span>
-                    <span>Mochila coragem</span>
-                </div>
-            </div>
-
-            <div class="bg-amber-50 border-2 border-amber-300 p-2.5 rounded-xl flex items-center gap-2 text-amber-900 shadow-sm col-span-2 md:col-span-1">
-                <div class="w-4 h-4 rounded-full bg-amber-400 shrink-0 flex items-center justify-center text-[10px] text-white">⭐</div>
-                <div class="truncate">
-                    <span class="block text-[10px] text-amber-600 uppercase font-extrabold">Amarelo (4)</span>
-                    <span>Desafios Divertidos</span>
-                </div>
-            </div>
-        </footer>
-
-    </div>
-
-    <!-- MODAL DE EXIBIÇÃO DA PERGUNTA SORTEADA -->
-    <div id="resultModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-        <div id="modalContent" class="modal-animate bg-white w-full max-w-lg rounded-3xl p-6 sm:p-8 shadow-2xl border-4 text-center relative overflow-hidden flex flex-col items-center">
-            
-            <!-- Banner de Categoria Topo -->
-            <div id="modalCategoryBadge" class="inline-flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm sm:text-base mb-4 shadow-sm">
-                <i id="modalCategoryIcon" class="fa-solid fa-heart"></i>
-                <span id="modalCategoryName">Categoria</span>
-            </div>
-
-            <!-- Ícone Decorativo Central -->
-            <div id="modalAvatarBg" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center text-4xl sm:text-5xl my-2 shadow-inner">
-                <i id="modalAvatarIcon" class="fa-solid fa-face-smile"></i>
-            </div>
-
-            <!-- Pergunta Sorteada -->
-            <div class="my-4 w-full">
-                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1"><span id="modalQuestionType">Pergunta / Desafio</span> N.º <span id="modalQuestionNum">1</span></p>
-                <h3 id="modalQuestionText" class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-800 font-heading leading-snug px-2">
-                    Texto da pergunta aqui...
-                </h3>
-            </div>
-
-            <!-- Botões do Modal -->
-            <div class="mt-6 flex flex-col sm:flex-row gap-3 w-full">
-                <button onclick="closeModalAndSpin()" class="btn-bounce flex-1 py-3.5 px-6 bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-heading text-lg font-bold rounded-2xl shadow-md flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-arrows-rotate"></i>
-                    <span>GIRAR NOVAMENTE</span>
-                </button>
-                
-                <button onclick="closeModalOnly()" class="btn-bounce py-3.5 px-5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold rounded-2xl text-sm transition">
-                    Ver Roleta
-                </button>
-            </div>
-
-            <!-- Ilustração Decorativa no Canto do Modal -->
-            <div class="absolute -bottom-4 -right-4 opacity-10 pointer-events-none text-8xl text-slate-800">
-                <i class="fa-solid fa-bear-toy"></i>
-            </div>
+  <!-- TOP HEADER BAR (NAVY #102B50) -->
+  <header class="bg-[#102B50] text-white sticky top-0 z-30 shadow-md border-b border-[#173B65]">
+    <div class="max-w-[1540px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Game Identity -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2878CE] to-[#3B91E5] flex items-center justify-center shadow-inner border border-white/20">
+          <i data-lucide="compass" class="w-6 h-6 text-white"></i>
         </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">MISSÃO AUTONOMIA</h1>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#173B65] text-[#DCEEFF] border border-[#3B91E5]/40">
+              28 Casas • Apoio ao Tabuleiro Físico
+            </span>
+          </div>
+          <p class="text-xs text-[#DCEEFF]/80 hidden sm:block">Sequenciamento, pedidos de ajuda, planejamento geral e resolução de imprevistos</p>
+        </div>
+      </div>
+
+      <!-- Active Physical Piece Selector (Vermelho, Amarelo, Verde) -->
+      <div class="flex items-center gap-1.5 bg-[#173B65] p-1.5 rounded-xl border border-[#2878CE]/40" id="player-selector-bar">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Session Controls: 90-Min Timer, Clinical Drawer & Report -->
+      <div class="flex items-center gap-2">
+        <!-- 90-Min Session Timer -->
+        <div class="flex items-center gap-2 bg-[#173B65] px-3 py-1.5 rounded-xl border border-[#2878CE]/40">
+          <i data-lucide="clock" class="w-4 h-4 text-[#3B91E5]"></i>
+          <div class="text-right leading-none">
+            <div id="session-timer-display" class="font-mono font-bold text-sm text-white">90:00</div>
+            <div id="session-elapsed-display" class="text-[10px] text-[#DCEEFF]/75">Uso: 00m</div>
+          </div>
+          <button onclick="toggleTimer()" id="btn-timer-toggle" title="Iniciar / Pausar Cronômetro" class="p-1.5 rounded-lg bg-[#2878CE] hover:bg-[#3B91E5] text-white transition">
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          </button>
+          <button onclick="confirmResetTimer()" title="Reiniciar Cronômetro" class="p-1.5 rounded-lg bg-[#102B50] hover:bg-[#2878CE]/40 text-[#DCEEFF] transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- Psychologist Panel -->
+        <button onclick="togglePsychologistDrawer()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-[#2878CE] hover:bg-[#3B91E5] text-white transition shadow-xs">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Painel da Psicóloga</span>
+        </button>
+
+        <!-- Final Report -->
+        <button onclick="openFinalReportModal()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-white hover:bg-[#DCEEFF] text-[#102B50] transition shadow-xs">
+          <i data-lucide="file-text" class="w-4 h-4 text-[#2878CE]"></i>
+          <span class="hidden md:inline">Relatório</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN GAME WORKSPACE -->
+  <main class="flex-1 max-w-[1540px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN (4 cols): DICE (1-5), SPACE SELECTOR (NO DIGITAL BOARD), WALLET & INVENTORY -->
+    <section class="lg:col-span-4 flex flex-col gap-5">
+
+      <!-- 1. DIGITAL DICE (1 to 5) & PHYSICAL SPACE SELECTOR -->
+      <div class="bg-white rounded-2xl border border-[#DCEEFF] shadow-sm p-5 space-y-4">
+        <div class="flex items-center justify-between border-b border-[#F1F7FD] pb-3">
+          <div>
+            <h2 class="text-sm font-extrabold text-[#102B50] flex items-center gap-2">
+              <i data-lucide="dices" class="w-4 h-4 text-[#2878CE]"></i>
+              Dado & Casa do Tabuleiro Físico
+            </h2>
+            <p class="text-xs text-[#71849B] mt-0.5">Movimente a peça no tabuleiro físico e selecione a casa</p>
+          </div>
+          <span id="skip-turn-pill" class="hidden px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            1 Rodada Perdida
+          </span>
+        </div>
+
+        <!-- Step 1: Roll Dice (1 to 5) -->
+        <div class="bg-[#F1F7FD] border border-[#DCEEFF] rounded-2xl p-4 flex items-center justify-between gap-4">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#2878CE]">Passo 1 • Sorteio</span>
+            <p class="text-xs text-[#20344C] leading-snug">Clique para sortear de <strong>1 a 5</strong> (ou use seu dado físico).</p>
+            <button onclick="rollDigitalDice()" class="mt-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#2878CE] to-[#3B91E5] hover:from-[#173B65] hover:to-[#2878CE] text-white font-display font-extrabold text-xs sm:text-sm tracking-wide shadow-sm flex items-center gap-2 transition active:scale-95">
+              <i data-lucide="dices" class="w-4 h-4"></i>
+              LANÇAR DADO (1–5)
+            </button>
+          </div>
+
+          <!-- Dice Visual Face -->
+          <div class="flex flex-col items-center shrink-0">
+            <div id="dice-result-box" class="w-16 h-16 rounded-2xl bg-white border-2 border-[#2878CE] shadow-sm flex items-center justify-center font-display font-extrabold text-3xl text-[#102B50]">
+              ?
+            </div>
+            <span id="dice-suggestion-text" class="text-[10px] font-semibold text-[#71849B] mt-1.5 text-center max-w-[96px]">
+              Aguardando
+            </span>
+          </div>
+        </div>
+
+        <!-- Step 2: Select Physical Space (1 to 28 - Dropdown + Quick Numeric Selector) -->
+        <div class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label for="space-select-dropdown" class="text-xs font-extrabold text-[#102B50]">
+              Passo 2 • Selecione a Casa onde a peça parou (1 a 28):
+            </label>
+            <span id="current-pos-badge" class="text-xs font-bold px-2 py-0.5 rounded-lg bg-[#DCEEFF] text-[#102B50]">
+              Atual: Casa 1
+            </span>
+          </div>
+
+          <div class="flex gap-2">
+            <select id="space-select-dropdown" onchange="selectPhysicalSpace(this.value)" class="flex-1 p-2.5 rounded-xl border-2 border-[#DCEEFF] focus:border-[#2878CE] bg-white text-xs sm:text-sm font-bold text-[#20344C] focus:outline-none">
+              <!-- Populated with exact 28 spaces -->
+            </select>
+            <button onclick="openSpaceCurrentCard()" title="Abrir carta da casa selecionada" class="px-3.5 py-2.5 rounded-xl bg-[#173B65] hover:bg-[#102B50] text-white text-xs font-bold transition shrink-0">
+              Abrir
+            </button>
+          </div>
+
+          <!-- Quick 1-28 Number Pills -->
+          <details class="group pt-1">
+            <summary class="text-[11px] font-semibold text-[#2878CE] hover:text-[#173B65] cursor-pointer select-none flex items-center gap-1">
+              <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+              Acesso rápido por número (1 a 28)
+            </summary>
+            <div id="quick-number-selector" class="grid grid-cols-7 gap-1.5 mt-2 pt-2 border-t border-[#F1F7FD]">
+              <!-- 1..28 buttons -->
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- 2. ECONOMY & WALLET (100 INITIAL COINS) -->
+      <div class="bg-white rounded-2xl border border-[#DCEEFF] shadow-sm p-5 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-[#102B50] flex items-center gap-2">
+            <i data-lucide="wallet" class="w-4 h-4 text-[#2878CE]"></i>
+            Recursos Financeiros
+          </h2>
+          <button onclick="toggleMiniStore()" class="px-3 py-1.5 rounded-xl bg-[#2878CE] hover:bg-[#173B65] text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i data-lucide="shopping-bag" class="w-3.5 h-3.5"></i>
+            Loja de Recursos
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="p-3.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF]">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#2878CE] block">Saldo Disponível</span>
+            <div class="text-2xl font-display font-extrabold text-[#102B50] mt-0.5">
+              <span id="wallet-available">100</span> <span class="text-xs font-semibold text-[#71849B]">moedas</span>
+            </div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#DCEEFF]/50 border border-[#DCEEFF]">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#173B65] block">Reserva Guardada</span>
+            <div class="text-2xl font-display font-extrabold text-[#173B65] mt-0.5">
+              <span id="wallet-saved">0</span> <span class="text-xs font-semibold text-[#71849B]">moedas</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Save / Withdraw Controls -->
+        <div class="flex items-center gap-2 bg-[#F1F7FD] p-2 rounded-xl border border-[#DCEEFF]">
+          <input type="number" id="transfer-amount" min="1" max="500" value="10" class="w-20 px-2.5 py-1.5 text-xs font-bold bg-white border border-[#DCEEFF] rounded-lg text-[#20344C] focus:outline-none focus:border-[#2878CE]" />
+          <button onclick="transferMoney('save')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-[#2878CE] hover:bg-[#173B65] text-white text-xs font-bold transition">
+            Guardar Reserva
+          </button>
+          <button onclick="transferMoney('withdraw')" class="flex-1 py-1.5 px-2.5 rounded-lg bg-white hover:bg-[#DCEEFF] text-[#102B50] border border-[#DCEEFF] text-xs font-bold transition">
+            Resgatar
+          </button>
+        </div>
+
+        <!-- Expandable Quick Store Drawer -->
+        <div id="mini-store-panel" class="hidden pt-2 border-t border-[#DCEEFF] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-extrabold text-[#102B50] uppercase tracking-wider">Itens de Apoio à Rotina</span>
+            <button onclick="toggleMiniStore()" class="text-[11px] font-bold text-[#71849B] hover:text-[#102B50]">Fechar</button>
+          </div>
+          <div id="mini-store-list" class="grid grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+
+      <!-- 3. INVENTORY (ACQUIRED ITEMS) -->
+      <div class="bg-white rounded-2xl border border-[#DCEEFF] shadow-sm p-5 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-extrabold text-[#102B50] flex items-center gap-2">
+            <i data-lucide="backpack" class="w-4 h-4 text-[#2878CE]"></i>
+            Inventário / Objetos Adquiridos
+          </h2>
+          <span id="inventory-count" class="text-xs font-bold text-[#71849B]">0 itens</span>
+        </div>
+        <div id="inventory-grid" class="grid grid-cols-2 gap-2">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+    <!-- CENTER / RIGHT COLUMN (8 cols): LARGE INTERACTIVE CARD STAGE & SESSION HISTORY -->
+    <section class="lg:col-span-8 flex flex-col gap-5">
+
+      <!-- LARGE GAME CARD CONTAINER (FRONT: WHITE/LIGHT BLUE | BACK: NAVY #102B50) -->
+      <div id="card-container" class="rounded-3xl shadow-md border-2 transition-all duration-300 overflow-hidden flex flex-col bg-white border-[#DCEEFF]">
+        <!-- Card Top Ribbon -->
+        <div id="card-ribbon" class="px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b bg-[#F1F7FD] border-[#DCEEFF]">
+          <div class="flex items-center gap-3">
+            <span id="card-space-badge" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-[#102B50] text-white tracking-wide">
+              CASA 1
+            </span>
+            <span id="card-category-label" class="text-xs sm:text-sm font-bold text-[#2878CE]">
+              Categoria: Planejamento Geral
+            </span>
+          </div>
+
+          <!-- Flip Card Button (Controls Front vs Back Reveal) -->
+          <div class="flex items-center gap-2">
+            <button id="btn-flip-card" onclick="toggleCardSide()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#2878CE] hover:bg-[#173B65] text-white shadow-xs flex items-center gap-2 transition">
+              <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              <span id="btn-flip-text">VIRAR CARTA — VER RESPOSTA</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Card Content Body (Switches cleanly between Front and Back) -->
+        <div id="card-body-area" class="p-6 sm:p-8 flex-1 space-y-6 card-animate">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Card Bottom Bar: Psychologist Result Registration -->
+        <div id="card-footer-bar" class="px-6 py-4 bg-[#F1F7FD] border-t border-[#DCEEFF] flex flex-wrap items-center justify-between gap-3">
+          <div class="text-xs text-[#71849B]">
+            Após ouvir a adolescente e explorar o verso, registre o resultado da rodada:
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button onclick="registerRoundOutcome('autonomia', 15)" class="px-3.5 py-2 rounded-xl bg-[#2878CE] hover:bg-[#173B65] text-white text-xs font-bold transition shadow-2xs">
+              +15 Moedas (Planejamento / Solução)
+            </button>
+            <button onclick="registerRoundOutcome('apoio', 10)" class="px-3.5 py-2 rounded-xl bg-[#3B91E5] hover:bg-[#2878CE] text-white text-xs font-bold transition shadow-2xs">
+              +10 Moedas (Com Apoio / Pista)
+            </button>
+            <button onclick="registerRoundOutcome('neutro', 0)" class="px-3.5 py-2 rounded-xl bg-white hover:bg-[#DCEEFF] text-[#102B50] border border-[#DCEEFF] text-xs font-bold transition">
+              Concluir sem alterar moedas
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTTOM PANEL: SESSION HISTORY & ROUND LOG -->
+      <div class="bg-white rounded-2xl border border-[#DCEEFF] shadow-sm p-5">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-[#102B50] flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4 text-[#2878CE]"></i>
+            Histórico da Partida & Decisões Registradas
+          </h3>
+          <span id="history-count" class="text-xs font-semibold text-[#71849B]">0 registros</span>
+        </div>
+        <div id="history-log" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- PSYCHOLOGIST DRAWER (CLINICAL OBSERVATION & MANUAL OVERRIDES)         -->
+  <!-- ===================================================================== -->
+  <div id="psychologist-drawer" class="fixed inset-y-0 right-0 w-full max-w-xl bg-white shadow-2xl border-l border-[#DCEEFF] z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-4 bg-[#102B50] text-white flex items-center justify-between">
+      <div>
+        <h3 class="text-base font-extrabold flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5 text-[#3B91E5]"></i>
+          Painel da Psicóloga
+        </h3>
+        <p class="text-[11px] text-[#DCEEFF]/80">Observação clínica, ajustes de moedas/posição e backup da sessão</p>
+      </div>
+      <button onclick="togglePsychologistDrawer()" class="p-1.5 rounded-lg bg-[#173B65] hover:bg-[#2878CE] text-white">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
     </div>
 
-    <!-- SCRIPT DA ROLETA E LÓGICA DO JOGO -->
-    <script>
-        // --- 1. BANCO DE DADOS COMPLETO DAS 28 CASAS DA ROLETA (INTERCALADAS EQUILIBRADAMENTE) ---
-        const RAW_QUESTIONS = [
-            // 🟢 VERDE – Emoções (6)
-            { id: 1, category: 'VERDE', categoryName: 'Emoções', color: '#4CAF50', lightBg: '#E8F5E9', border: '#2E7D32', icon: 'fa-face-smile', isChallenge: false, question: 'Como você se sente quando pensa em ir para a escola?' },
-            { id: 2, category: 'VERDE', categoryName: 'Emoções', color: '#4CAF50', lightBg: '#E8F5E9', border: '#2E7D32', icon: 'fa-door-open', isChallenge: false, question: 'Qual emoção aparece quando você chega ao portão?' },
-            { id: 3, category: 'VERDE', categoryName: 'Emoções', color: '#4CAF50', lightBg: '#E8F5E9', border: '#2E7D32', icon: 'fa-heart-crack', isChallenge: false, question: 'O que acontece quando você sente saudade de alguém?' },
-            { id: 4, category: 'VERDE', categoryName: 'Emoções', color: '#4CAF50', lightBg: '#E8F5E9', border: '#2E7D32', icon: 'fa-sun', isChallenge: false, question: 'Em qual momento da escola você fica mais feliz?' },
-            { id: 5, category: 'VERDE', categoryName: 'Emoções', color: '#4CAF50', lightBg: '#E8F5E9', border: '#2E7D32', icon: 'fa-comment-dots', isChallenge: false, question: 'Se sua emoção pudesse falar, o que ela diria?' },
-            { id: 6, category: 'VERDE', categoryName: 'Emoções', color: '#4CAF50', lightBg: '#E8F5E9', border: '#2E7D32', icon: 'fa-cloud-rain', isChallenge: false, question: 'O que costuma acontecer quando você começa a ficar triste ou com medo?' },
+    <div class="flex border-b border-[#DCEEFF] bg-[#F1F7FD] px-4 pt-2 gap-2">
+      <button onclick="switchPsychTab('obs')" id="ptab-obs" class="px-3 py-2 text-xs font-bold border-b-2 border-[#2878CE] text-[#102B50]">Observação Clínica</button>
+      <button onclick="switchPsychTab('controls')" id="ptab-controls" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-[#71849B]">Ajustes da Partida</button>
+      <button onclick="switchPsychTab('session')" id="ptab-session" class="px-3 py-2 text-xs font-bold border-b-2 border-transparent text-[#71849B]">Dados & Reiniciar</button>
+    </div>
 
-            // 🩷 ROSA – Conversando sobre a escola (6)
-            { id: 7, category: 'ROSA', categoryName: 'Conversando sobre a escola', color: '#E91E63', lightBg: '#FCE4EC', border: '#C2185B', icon: 'fa-palette', isChallenge: false, question: 'O que você mais gosta de fazer na escola?' },
-            { id: 8, category: 'ROSA', categoryName: 'Conversando sobre a escola', color: '#E91E63', lightBg: '#FCE4EC', border: '#C2185B', icon: 'fa-thumbs-down', isChallenge: false, question: 'Tem alguma coisa na escola de que você não gosta?' },
-            { id: 9, category: 'ROSA', categoryName: 'Conversando sobre a escola', color: '#E91E63', lightBg: '#FCE4EC', border: '#C2185B', icon: 'fa-hand-wave', isChallenge: false, question: 'Como é o momento de se despedir de quem acompanha você?' },
-            { id: 10, category: 'ROSA', categoryName: 'Conversando sobre a escola', color: '#E91E63', lightBg: '#FCE4EC', border: '#C2185B', icon: 'fa-sparkles', isChallenge: false, question: 'O que você gostaria que acontecesse quando chega à escola?' },
-            { id: 11, category: 'ROSA', categoryName: 'Conversando sobre a escola', color: '#E91E63', lightBg: '#FCE4EC', border: '#C2185B', icon: 'fa-user-group', isChallenge: false, question: 'Tem alguém de quem você sente falta quando está lá?' },
-            { id: 12, category: 'ROSA', categoryName: 'Conversando sobre a escola', color: '#E91E63', lightBg: '#FCE4EC', border: '#C2185B', icon: 'fa-wand-magic', isChallenge: false, question: 'Se pudesse mudar alguma coisa na escola, o que mudaria?' },
+    <div class="flex-1 overflow-y-auto p-5 space-y-4">
+      <!-- TAB 1: OBSERVATION -->
+      <div id="psych-content-obs" class="space-y-4">
+        <div class="p-3 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF] text-xs text-[#20344C]">
+          Registro qualitativo descritivo para acompanhamento terapêutico (não gera pontuação diagnóstica).
+        </div>
+        <div id="clinical-indicators-list" class="space-y-2.5"></div>
+        <div>
+          <label class="block text-xs font-bold text-[#102B50] mb-1">Anotações Clínicas Privadas:</label>
+          <textarea id="psych-private-notes" rows="4" onchange="savePsychNotes()" placeholder="Registre observações sobre sequenciamento, pedidos de ajuda, planejamento e flexibilidade..." class="w-full p-3 text-xs border border-[#DCEEFF] rounded-xl focus:outline-none focus:border-[#2878CE]"></textarea>
+        </div>
+      </div>
 
-            // 🟣 ROXO – Desafios e situações difíceis (6)
-            { id: 13, category: 'ROXO', categoryName: 'Desafios e situações difíceis', color: '#9C27B0', lightBg: '#F3E5F5', border: '#7B1FA2', icon: 'fa-mountain', isChallenge: false, question: 'O que você acha que é mais difícil na hora de entrar na escola?' },
-            { id: 14, category: 'ROXO', categoryName: 'Desafios e situações difíceis', color: '#9C27B0', lightBg: '#F3E5F5', border: '#7B1FA2', icon: 'fa-face-sad-tear', isChallenge: false, question: 'O que você faz quando sente vontade de chorar?' },
-            { id: 15, category: 'ROXO', categoryName: 'Desafios e situações difíceis', color: '#9C27B0', lightBg: '#F3E5F5', border: '#7B1FA2', icon: 'fa-bear-toy', isChallenge: false, question: 'Se o ursinho não quisesse entrar na escola, o que poderia estar acontecendo?' },
-            { id: 16, category: 'ROXO', categoryName: 'Desafios e situações difíceis', color: '#9C27B0', lightBg: '#F3E5F5', border: '#7B1FA2', icon: 'fa-key', isChallenge: false, question: 'O que poderia deixar esse momento um pouquinho mais fácil?' },
-            { id: 17, category: 'ROXO', categoryName: 'Desafios e situações difíceis', color: '#9C27B0', lightBg: '#F3E5F5', border: '#7B1FA2', icon: 'fa-shield-halved', isChallenge: false, question: 'Você já conseguiu fazer alguma coisa mesmo estando com medo? Como foi?' },
-            { id: 18, category: 'ROXO', categoryName: 'Desafios e situações difíceis', color: '#9C27B0', lightBg: '#F3E5F5', border: '#7B1FA2', icon: 'fa-people-roof', isChallenge: false, question: 'O que gostaria que os adultos entendessem sobre esse momento?' },
+      <!-- TAB 2: MANUAL ADJUSTMENTS -->
+      <div id="psych-content-controls" class="hidden space-y-4">
+        <div class="p-4 rounded-xl border border-[#DCEEFF] bg-[#F1F7FD] space-y-2.5">
+          <h4 class="text-xs font-extrabold text-[#102B50]">Ajuste Manual de Moedas</h4>
+          <div class="flex gap-2">
+            <input type="number" id="psych-coin-delta" value="15" class="w-24 p-2 text-xs font-bold border border-[#DCEEFF] rounded-xl bg-white" />
+            <button onclick="psychModifyCoins(1)" class="flex-1 py-2 px-3 rounded-xl bg-[#2878CE] text-white text-xs font-bold hover:bg-[#173B65]">+ Adicionar</button>
+            <button onclick="psychModifyCoins(-1)" class="flex-1 py-2 px-3 rounded-xl bg-[#102B50] text-white text-xs font-bold hover:bg-[#173B65]">- Descontar</button>
+          </div>
+          <input type="text" id="psych-coin-reason" placeholder="Motivo do ajuste..." class="w-full p-2 text-xs border border-[#DCEEFF] rounded-xl bg-white" />
+        </div>
+      </div>
 
-            // 🟠 LARANJA – Minha mochila de coragem (6)
-            { id: 19, category: 'LARANJA', categoryName: 'Minha mochila de coragem', color: '#FF9800', lightBg: '#FFF3E0', border: '#E65100', icon: 'fa-backpack', isChallenge: false, question: 'O que você levaria na mochila para se sentir mais seguro?' },
-            { id: 20, category: 'LARANJA', categoryName: 'Minha mochila de coragem', color: '#FF9800', lightBg: '#FFF3E0', border: '#E65100', icon: 'fa-user-ninja', isChallenge: false, question: 'Qual pessoa poderia ajudar você quando estivesse triste?' },
-            { id: 21, category: 'LARANJA', categoryName: 'Minha mochila de coragem', color: '#FF9800', lightBg: '#FFF3E0', border: '#E65100', icon: 'fa-lightbulb', isChallenge: false, question: 'Que lembrança boa poderia ajudar quando sentisse saudade?' },
-            { id: 22, category: 'LARANJA', categoryName: 'Minha mochila de coragem', color: '#FF9800', lightBg: '#FFF3E0', border: '#E65100', icon: 'fa-gamepad', isChallenge: false, question: 'Qual brincadeira você gostaria de fazer quando chegasse à escola?' },
-            { id: 23, category: 'LARANJA', categoryName: 'Minha mochila de coragem', color: '#FF9800', lightBg: '#FFF3E0', border: '#E65100', icon: 'fa-comment-medical', isChallenge: false, question: 'O que você poderia dizer para si mesmo quando sentisse medo?' },
-            { id: 24, category: 'LARANJA', categoryName: 'Minha mochila de coragem', color: '#FF9800', lightBg: '#FFF3E0', border: '#E65100', icon: 'fa-graduation-cap', isChallenge: false, question: 'Se pudesse ensinar uma coisa ao ursinho para ajudá-lo, o que ensinaria?' },
+      <!-- TAB 3: SESSION DATA -->
+      <div id="psych-content-session" class="hidden space-y-4">
+        <div class="p-4 rounded-xl border border-[#DCEEFF] space-y-2">
+          <h4 class="text-xs font-extrabold text-[#102B50]">Identificação da Psicóloga (Relatório PDF)</h4>
+          <input type="text" id="psych-name-input" onchange="updatePsychInfo()" placeholder="Nome da Psicóloga" class="w-full p-2 text-xs border border-[#DCEEFF] rounded-xl" />
+          <input type="text" id="psych-crp-input" onchange="updatePsychInfo()" placeholder="CRP" class="w-full p-2 text-xs border border-[#DCEEFF] rounded-xl" />
+        </div>
 
-            // ⭐ DESAFIOS DIVERTIDOS (4 Casas Especiais)
-            { id: 25, category: 'AMARELO', categoryName: 'Desafio Divertido ⭐', color: '#FFB300', lightBg: '#FFF8E1', border: '#FF6F00', icon: 'fa-music', isChallenge: true, question: 'DANÇA MALUCA: Faça uma dancinha engraçada durante 10 segundos!' },
-            { id: 26, category: 'AMARELO', categoryName: 'Desafio Divertido ⭐', color: '#FFB300', lightBg: '#FFF8E1', border: '#FF6F00', icon: 'fa-paw', isChallenge: true, question: 'IMITAÇÃO DIVERTIDA: Imite um ursinho indo para a escola.' },
-            { id: 27, category: 'AMARELO', categoryName: 'Desafio Divertido ⭐', color: '#FFB300', lightBg: '#FFF8E1', border: '#FF6F00', icon: 'fa-ghost', isChallenge: true, question: 'CARETA DAS EMOÇÕES: Faça uma careta que represente como você fica quando sente saudade.' },
-            { id: 28, category: 'AMARELO', categoryName: 'Desafio Divertido ⭐', color: '#FFB300', lightBg: '#FFF8E1', border: '#FF6F00', icon: 'fa-mask-awesome', isChallenge: true, question: 'PODER DA CORAGEM: Faça uma pose de super-herói e diga uma coisa que você consegue fazer mesmo quando sente medo.' }
-        ];
+        <div class="p-4 rounded-xl border border-[#DCEEFF] space-y-2">
+          <h4 class="text-xs font-extrabold text-[#102B50]">Backup da Sessão</h4>
+          <div class="flex gap-2">
+            <button onclick="exportSessionJSON()" class="flex-1 py-2 px-3 rounded-xl bg-[#173B65] text-white text-xs font-bold">Exportar (.json)</button>
+            <label class="flex-1 py-2 px-3 rounded-xl bg-[#F1F7FD] text-[#102B50] border border-[#DCEEFF] text-xs font-bold text-center cursor-pointer">
+              Importar (.json)
+              <input type="file" accept=".json" onchange="importSessionJSON(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
 
-        // Distribuição visual equilibrada na roleta (28 posições intercaladas)
-        const WHEEL_LAYOUT = [
-            RAW_QUESTIONS[0],  // V1
-            RAW_QUESTIONS[6],  // R1
-            RAW_QUESTIONS[12], // X1
-            RAW_QUESTIONS[18], // L1
-            RAW_QUESTIONS[24], // ⭐ Desafio 1
-            RAW_QUESTIONS[1],  // V2
-            RAW_QUESTIONS[7],  // R2
-            RAW_QUESTIONS[13], // X2
-            RAW_QUESTIONS[19], // L2
-            RAW_QUESTIONS[2],  // V3
-            RAW_QUESTIONS[8],  // R3
-            RAW_QUESTIONS[25], // ⭐ Desafio 2
-            RAW_QUESTIONS[14], // X3
-            RAW_QUESTIONS[20], // L3
-            RAW_QUESTIONS[3],  // V4
-            RAW_QUESTIONS[9],  // R4
-            RAW_QUESTIONS[15], // X4
-            RAW_QUESTIONS[21], // L4
-            RAW_QUESTIONS[26], // ⭐ Desafio 3
-            RAW_QUESTIONS[4],  // V5
-            RAW_QUESTIONS[10], // R5
-            RAW_QUESTIONS[16], // X5
-            RAW_QUESTIONS[22], // L5
-            RAW_QUESTIONS[5],  // V6
-            RAW_QUESTIONS[11], // R6
-            RAW_QUESTIONS[27], // ⭐ Desafio 4
-            RAW_QUESTIONS[17], // X6
-            RAW_QUESTIONS[23]  // L6
-        ];
+        <div class="p-4 rounded-xl border border-rose-200 bg-rose-50 space-y-2">
+          <h4 class="text-xs font-extrabold text-rose-900">Reiniciar Partida</h4>
+          <button onclick="confirmFullReset()" class="w-full py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Reiniciar Jogo Completo</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        const QUESTIONS_DATA = WHEEL_LAYOUT;
+  <!-- ===================================================================== -->
+  <!-- FINAL REPORT MODAL                                                    -->
+  <!-- ===================================================================== -->
+  <div id="modal-report" class="fixed inset-0 bg-[#102B50]/70 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-[#DCEEFF] overflow-hidden">
+      <div class="p-5 bg-[#102B50] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-extrabold">Relatório da Sessão — Missão Autonomia</h3>
+          <p class="text-xs text-[#DCEEFF]/80">Resumo do percurso, compras, decisões e observações clínicas</p>
+        </div>
+        <button onclick="closeModal('modal-report')" class="p-1.5 rounded-lg bg-[#173B65] hover:bg-[#2878CE] text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
 
-        // Variáveis de Controle
-        let availableQuestions = [...QUESTIONS_DATA];
-        let drawnHistory = [];
-        let isSpinning = false;
-        let currentRotation = 0; // em radianos
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div id="report-summary-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="report-details-container" class="space-y-4 text-xs"></div>
+        <div class="border-t border-[#DCEEFF] pt-4">
+          <label class="block text-xs font-extrabold text-[#102B50] mb-1.5">Síntese Qualitativa da Psicóloga:</label>
+          <textarea id="report-qualitative-synthesis" rows="4" onchange="saveQualitativeSynthesis()" placeholder="Escreva aqui a síntese descritiva da sessão..." class="w-full p-3 text-xs border border-[#DCEEFF] rounded-xl focus:outline-none focus:border-[#2878CE]"></textarea>
+        </div>
+      </div>
 
-        // Configuração do Canvas
-        const canvas = document.getElementById('wheelCanvas');
-        const ctx = canvas.getContext('2d');
-        const totalSlices = QUESTIONS_DATA.length; // 28
-        const sliceAngle = (2 * Math.PI) / totalSlices;
-        const centerX = canvas.width / 2;
-        const centerY = canvas.height / 2;
-        const radius = centerX - 10;
+      <div class="p-4 bg-[#F1F7FD] border-t border-[#DCEEFF] flex items-center justify-between">
+        <span class="text-[11px] text-[#71849B]">Documento descritivo terapêutico.</span>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('modal-report')" class="px-4 py-2 rounded-xl text-xs font-bold text-[#20344C] hover:bg-[#DCEEFF]">Voltar</button>
+          <button onclick="exportReportPDF()" class="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#2878CE] hover:bg-[#173B65] text-white flex items-center gap-1.5 shadow-sm">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            Exportar PDF
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        // Efeitos sonoros usando Web Audio API
-        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  <!-- CONFIRMATION DIALOG -->
+  <div id="modal-confirm" class="fixed inset-0 bg-[#102B50]/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-[#DCEEFF] space-y-4">
+      <div>
+        <h4 id="confirm-title" class="text-sm font-extrabold text-[#102B50]">Confirmar Ação</h4>
+        <p id="confirm-message" class="text-xs text-[#71849B] mt-1">Tem certeza?</p>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('modal-confirm')" class="px-3.5 py-2 rounded-xl text-xs font-bold text-[#71849B] hover:bg-[#F1F7FD]">Cancelar</button>
+        <button id="confirm-yes-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#2878CE] hover:bg-[#173B65] text-white">Confirmar</button>
+      </div>
+    </div>
+  </div>
 
-        function playTickSound() {
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.type = 'sine';
-            osc.frequency.setValueAtTime(650, audioCtx.currentTime);
-            osc.frequency.exponentialRampToValueAtTime(220, audioCtx.currentTime + 0.04);
-            gain.gain.setValueAtTime(0.12, audioCtx.currentTime);
-            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.04);
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
-            osc.start();
-            osc.stop(audioCtx.currentTime + 0.04);
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DATA & ENGINE                                              -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. STORE PRODUCTS (FOR RESOURCE MANAGEMENT)
+    // -------------------------------------------------------------------------
+    const STORE_PRODUCTS = [
+      { id: 'mochila', name: 'Mochila', price: 45, icon: 'backpack' },
+      { id: 'fone', name: 'Fone de ouvido', price: 35, icon: 'headphones' },
+      { id: 'livro', name: 'Livro', price: 25, icon: 'book-open' },
+      { id: 'kit_papelaria', name: 'Kit de papelaria', price: 20, icon: 'pencil-ruler' },
+      { id: 'garrafa', name: 'Garrafa', price: 15, icon: 'cup-soda' },
+      { id: 'acessorio', name: 'Acessório', price: 10, icon: 'sparkles' },
+      { id: 'ingresso_cinema', name: 'Ingresso de cinema', price: 30, icon: 'ticket' },
+      { id: 'estojo', name: 'Estojo', price: 18, icon: 'briefcase' }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. INTERLEAVED 28 SPACES (STRICTLY MIXED — NO CONSECUTIVE SAME TYPE)
+    // -------------------------------------------------------------------------
+    const SPACES_28 = [
+      // CASA 1 — Planejamento Geral (#15)
+      {
+        num: 1,
+        type: 'card',
+        headerTitle: 'CASA 1 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'A SEMANA DE PROVAS',
+        frontSituation: [
+          'Você terá três provas na próxima semana:\n• Segunda-feira: Português.\n• Quarta-feira: Matemática.\n• Sexta-feira: Biologia.',
+          'Você tem dificuldade em Matemática e costuma estudar somente na véspera das provas.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como organizaria seus estudos durante a semana para conseguir se preparar para as três provas?',
+          '2. Qual matéria receberia mais tempo de estudo e por quê?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar planejamento de rotina, organização de compromissos, prioridades, tomada de decisão, flexibilidade e antecipação de consequências.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Distribuiria os estudos ao longo da semana, começando pela prova mais próxima e mantendo períodos de revisão para as demais.',
+              '2. Matemática receberia mais tempo por ser a matéria de maior dificuldade, sem deixar de estudar Português e Biologia.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 2 — Sequenciamento de Tarefas (#1)
+      {
+        num: 2,
+        type: 'card',
+        headerTitle: 'CASA 2 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'ORGANIZANDO AS COMPRAS DA SEMANA',
+        frontSituation: [
+          'Você ficou responsável por fazer as compras da semana para sua casa. A geladeira está quase vazia e sua família precisa de alimentos para os próximos dias.',
+          'As tarefas que você precisa realizar estão abaixo, mas estão fora de ordem:\n• Guardar os produtos nos armários e na geladeira.\n• Conferir quanto dinheiro está disponível.\n• Lavar as frutas e verduras.\n• Ir ao supermercado.\n• Verificar quais produtos estão faltando em casa.\n• Fazer uma lista de compras.\n• Conferir se todos os produtos da lista foram comprados.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Organize as atividades na ordem em que você realizaria.',
+          '2. Por que não seria adequado começar indo diretamente ao supermercado?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver organização lógica, identificação de etapas, antecipação e compreensão da ordem necessária para realizar atividades.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Verificar quais produtos estão faltando.',
+              '2. Fazer a lista de compras.',
+              '3. Conferir o dinheiro disponível.',
+              '4. Ir ao supermercado.',
+              '5. Conferir os produtos comprados.',
+              '6. Guardar os produtos.',
+              '7. Lavar as frutas e verduras.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'Porque é importante saber o que realmente está faltando e quanto dinheiro está disponível, evitando compras desnecessárias e esquecimentos.' }
+        ]
+      },
+
+      // CASA 3 — Pedido de Ajuda (#8)
+      {
+        num: 3,
+        type: 'card',
+        headerTitle: 'CASA 3 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'NÃO ENTENDI A ATIVIDADE',
+        frontSituation: [
+          'Você está na sala de aula e recebeu uma atividade de Matemática. A professora explicou o exercício, mas você não conseguiu entender como resolver a questão.',
+          'Seus colegas já começaram a responder e você está ficando preocupado porque não sabe por onde começar.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que você faria nessa situação e como pediria ajuda?',
+          '2. A quem poderia recorrer primeiro?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Reconhecer situações em que é necessário pedir ajuda, identificar pessoas ou serviços adequados e desenvolver comunicação, autonomia e resolução de problemas.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Tentaria identificar exatamente qual parte não entendeu e pediria uma explicação: "Professora, não consegui entender como começar essa questão. Você poderia explicar novamente?"',
+              '2. À professora, pois ela é responsável pela orientação da atividade. Também poderia pedir ajuda a um colega que tenha entendido, se necessário.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 4 — Resolução de Imprevisto (#17)
+      {
+        num: 4,
+        type: 'card',
+        headerTitle: 'CASA 4 — RESOLUÇÃO DE IMPREVISTO',
+        category: 'Resolução de Imprevisto • Planejamento Geral',
+        cardName: 'A CHUVA MUDOU OS PLANOS',
+        frontSituation: [
+          'Você planejou sair para caminhar no parque às 16h, mas começou a chover muito.',
+          'Você também precisa estudar por uma hora e organizar seu quarto antes de dormir.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como reorganizaria sua tarde diante da chuva?',
+          '2. Qual atividade poderia substituir a caminhada sem comprometer o restante da rotina?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar flexibilidade, reorganização de rotina e adaptação diante de imprevistos climáticos.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Poderia começar organizando o quarto e estudar durante o período da chuva, deixando a caminhada para outro horário ou dia.',
+              '2. Poderia fazer uma atividade física em casa, desde que tenha espaço e condições adequadas.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 5 — Planejamento Geral (#16)
+      {
+        num: 5,
+        type: 'card',
+        headerTitle: 'CASA 5 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'A ENTREVISTA DE EMPREGO',
+        frontSituation: [
+          'Você conseguiu uma entrevista de emprego para segunda-feira às 9h.',
+          'Ainda precisa pesquisar sobre a empresa, separar uma roupa adequada, organizar os documentos e verificar como chegar ao endereço.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que faria no domingo para chegar preparado à entrevista?',
+          '2. O que poderia acontecer se deixasse toda a preparação para segunda-feira de manhã?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar preparação antecipada, organização de documentos e prevenção de atrasos.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Pesquisaria a empresa, separaria a roupa, conferiria os documentos, verificaria o trajeto e programaria o despertador.',
+              '2. Poderia esquecer documentos, escolher uma roupa às pressas, atrasar-se ou chegar despreparado.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 6 — Pedido de Ajuda (#9)
+      {
+        num: 6,
+        type: 'card',
+        headerTitle: 'CASA 6 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'O PROBLEMA COM O COMPUTADOR',
+        frontSituation: [
+          'Você precisa entregar um trabalho amanhã, mas seu computador parou de funcionar. Ele liga, mas a tela permanece preta.',
+          'Você já tentou reiniciar, mas o problema continua.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que você faria para resolver o problema sem perder o trabalho?',
+          '2. A quem pediria ajuda e que alternativa utilizaria caso não conseguisse consertar o computador?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Identificar recursos alternativos e acionar suporte técnico adequado diante de falhas tecnológicas.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Evitaria tentar procedimentos que pudessem apagar os arquivos e verificaria se o trabalho está salvo em algum serviço de nuvem ou outro dispositivo.',
+              '2. Pediria ajuda a alguém com conhecimento em informática ou a um técnico. Enquanto isso, poderia utilizar outro computador, como o de um familiar ou de uma biblioteca.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 7 — Sequenciamento de Tarefas (#2)
+      {
+        num: 7,
+        type: 'card',
+        headerTitle: 'CASA 7 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'PREPARANDO UM ALMOÇO PARA A FAMÍLIA',
+        frontSituation: [
+          'Você ficou responsável por preparar o almoço. O cardápio será arroz, frango, feijão e salada.',
+          'As tarefas são:\n• Colocar a comida na mesa.\n• Temperar o frango.\n• Separar os ingredientes e utensílios.\n• Lavar as verduras.\n• Preparar o arroz e o feijão.\n• Cortar os ingredientes da salada.\n• Preparar o frango.\n• Organizar a cozinha depois da refeição.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Qual sequência você seguiria para conseguir preparar o almoço?',
+          '2. Quais atividades poderiam acontecer enquanto outras estão sendo realizadas?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver organização lógica, identificação de etapas paralelas e gestão do tempo na cozinha.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Separar ingredientes e utensílios.',
+              '2. Lavar as verduras.',
+              '3. Temperar o frango.',
+              '4. Iniciar o preparo do arroz e do feijão.',
+              '5. Preparar o frango.',
+              '6. Cortar e montar a salada.',
+              '7. Colocar a comida na mesa.',
+              '8. Organizar a cozinha depois da refeição.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'Enquanto o arroz e o feijão cozinham, é possível preparar a salada e organizar a mesa.' }
+        ]
+      },
+
+      // CASA 8 — Planejamento Geral (#18)
+      {
+        num: 8,
+        type: 'card',
+        headerTitle: 'CASA 8 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral • Administração Financeira',
+        cardName: 'O DINHEIRO DO MÊS',
+        frontSituation: [
+          'Você recebeu R$ 200 para utilizar durante o mês.',
+          'Pretende gastar com:\n• Transporte: R$ 60.\n• Lanche: R$ 50.\n• Cinema: R$ 35.\n• Compras pessoais: R$ 40.\n• Reserva para imprevistos: R$ 15.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como organizaria o dinheiro para conseguir cumprir essas despesas?',
+          '2. Se surgisse um gasto inesperado de R$ 30, o que poderia reorganizar?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar orçamento mensal, priorização de gastos essenciais e ajuste diante de imprevistos.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Separaria primeiro o dinheiro do transporte e da reserva, depois organizaria os demais gastos.',
+              '2. Poderia reduzir ou adiar as compras pessoais e rever o gasto com lazer, preservando o dinheiro destinado ao transporte.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 9 — Pedido de Ajuda (#10)
+      {
+        num: 9,
+        type: 'card',
+        headerTitle: 'CASA 9 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'PERDEU O ÔNIBUS',
+        frontSituation: [
+          'Você está em um ponto de ônibus e percebeu que perdeu o transporte que deveria pegar para chegar ao curso.',
+          'O próximo ônibus passa somente daqui a 40 minutos, e sua aula começa em 20 minutos.',
+          'Você não conhece muito bem a região.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que faria para encontrar uma alternativa de transporte?',
+          '2. A quem poderia recorrer para conseguir orientação ou ajuda?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver busca ativa de informações seguras, comunicação de atraso e solicitação de orientação.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Verificaria outras linhas, consultaria aplicativos de transporte ou avaliaria outra opção segura de deslocamento.',
+              '2. Poderia pedir informações a um funcionário do transporte, consultar a empresa responsável ou entrar em contato com um familiar. Também deveria avisar o curso sobre o possível atraso.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 10 — Sequenciamento de Tarefas (#3)
+      {
+        num: 10,
+        type: 'card',
+        headerTitle: 'CASA 10 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'ORGANIZANDO UMA VIAGEM',
+        frontSituation: [
+          'Você vai viajar durante quatro dias e precisa deixar tudo organizado antes de sair.',
+          'As tarefas são:\n• Colocar as roupas na mala.\n• Conferir os documentos.\n• Verificar a previsão do tempo.\n• Conferir o horário da viagem.\n• Fazer uma lista dos itens necessários.\n• Escolher as roupas.\n• Verificar se o celular e outros aparelhos estão carregados.\n• Conferir se as portas e janelas estão fechadas.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Organize as tarefas na sequência que considera mais adequada.',
+          '2. O que você verificaria por último antes de sair de casa?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver planejamento sequencial de viagem e conferência final de segurança.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Conferir o horário da viagem.',
+              '2. Verificar a previsão do tempo.',
+              '3. Fazer uma lista dos itens necessários.',
+              '4. Conferir os documentos.',
+              '5. Escolher as roupas.',
+              '6. Colocar tudo na mala.',
+              '7. Carregar os aparelhos eletrônicos.',
+              '8. Conferir portas e janelas antes de sair.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'Conferiria documentos, passagens, bagagem, aparelhos eletrônicos e se a casa está devidamente fechada.' }
+        ]
+      },
+
+      // CASA 11 — Resolução de Imprevisto (#19)
+      {
+        num: 11,
+        type: 'card',
+        headerTitle: 'CASA 11 — RESOLUÇÃO DE IMPREVISTO',
+        category: 'Resolução de Imprevisto • Planejamento Geral',
+        cardName: 'O COMPROMISSO ESQUECIDO',
+        frontSituation: [
+          'Você combinou de encontrar um amigo às 15h, mas percebeu às 14h30 que ainda está em casa e precisa de 25 minutos para chegar ao local.',
+          'Você também precisa tomar banho e se arrumar.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que faria nessa situação para lidar com o atraso?',
+          '2. Como poderia evitar que isso acontecesse novamente?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar comunicação assertiva diante de atrasos e uso de ferramentas compensatórias de memória.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Verificaria se consegue se preparar rapidamente com segurança, avisaria o amigo sobre o atraso e combinaria um novo horário, se necessário.',
+              '2. Poderia registrar os compromissos na agenda, programar alarmes e considerar o tempo de preparação e deslocamento.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 12 — Pedido de Ajuda (#11)
+      {
+        num: 12,
+        type: 'card',
+        headerTitle: 'CASA 12 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'NÃO SEI COMO FAZER UMA RECEITA',
+        frontSituation: [
+          'Você decidiu preparar um almoço sozinho, mas percebeu que não sabe utilizar corretamente o fogão e não tem certeza sobre o tempo de cozimento dos alimentos.',
+          'Seus pais estão em casa, mas ocupados.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que você faria antes de continuar preparando a refeição?',
+          '2. A quem pediria ajuda e como poderia fazer isso?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Reconhecer limites de segurança doméstica e formular pedidos de orientação objetivos.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Interromperia a etapa que não sabe realizar, sem manipular o fogão de maneira insegura, e buscaria orientação.',
+              '2. Pediria ajuda a um familiar que saiba cozinhar, explicando: "Não sei utilizar essa parte do fogão com segurança. Você pode me orientar?"'
+            ]
+          }
+        ]
+      },
+
+      // CASA 13 — Planejamento Geral (#20)
+      {
+        num: 13,
+        type: 'card',
+        headerTitle: 'CASA 13 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'MUITAS TAREFAS NO MESMO DIA',
+        frontSituation: [
+          'Você tem apenas quatro horas livres hoje e precisa:\n• Estudar para uma prova amanhã.\n• Organizar o quarto.\n• Lavar algumas roupas.\n• Responder mensagens.\n• Assistir a um episódio de uma série.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como distribuiria essas atividades nas quatro horas disponíveis?',
+          '2. Quais atividades poderiam ser adiadas se não houvesse tempo suficiente?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar priorização por urgência, otimização de tempo e adiamento consciente.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Começaria pelos estudos, colocaria as roupas para lavar, organizaria o quarto e verificaria as mensagens em um intervalo.',
+              '2. Poderia deixar o episódio da série e parte da organização do quarto para outro momento, priorizando a prova e as tarefas necessárias.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 14 — Sequenciamento de Tarefas (#4)
+      {
+        num: 14,
+        type: 'card',
+        headerTitle: 'CASA 14 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'LAVANDO E ORGANIZANDO AS ROUPAS',
+        frontSituation: [
+          'Você percebeu que está com muitas roupas acumuladas e precisa organizar tudo.',
+          'As tarefas são:\n• Guardar as roupas no armário.\n• Colocar sabão na máquina.\n• Separar roupas claras e escuras.\n• Estender as roupas.\n• Verificar os bolsos.\n• Ligar a máquina.\n• Recolher as roupas secas.\n• Dobrar as roupas.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Qual é a ordem correta para realizar essas tarefas?',
+          '2. O que poderia acontecer se você guardasse as roupas antes de estarem completamente secas?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver sequenciamento lógico no cuidado com roupas e antecipação de cuidados.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Separar roupas claras e escuras.',
+              '2. Verificar os bolsos.',
+              '3. Colocar as roupas na máquina.',
+              '4. Adicionar sabão.',
+              '5. Ligar a máquina.',
+              '6. Estender as roupas.',
+              '7. Recolher quando estiverem secas.',
+              '8. Dobrar e guardar.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'As roupas poderiam ficar com mau cheiro, umidade e até desenvolver mofo.' }
+        ]
+      },
+
+      // CASA 15 — Pedido de Ajuda (#12)
+      {
+        num: 15,
+        type: 'card',
+        headerTitle: 'CASA 15 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'UMA COBRANÇA DESCONHECIDA',
+        frontSituation: [
+          'Você percebeu que recebeu uma cobrança no seu cartão que não reconhece.',
+          'Não sabe de onde veio o valor e está preocupado com a possibilidade de alguém ter utilizado seus dados.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que você faria para investigar e resolver essa situação?',
+          '2. A quem deveria recorrer para buscar ajuda?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver segurança financeira, proteção de dados e busca de canais oficiais.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Conferiria o histórico de compras, não compartilharia senhas ou códigos e entraria em contato com o banco pelos canais oficiais para verificar e contestar a cobrança.',
+              '2. Ao banco ou à instituição financeira responsável pelo cartão. Se necessário, também poderia pedir ajuda a um familiar de confiança.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 16 — Planejamento Geral (#21)
+      {
+        num: 16,
+        type: 'card',
+        headerTitle: 'CASA 16 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'A VIAGEM COM OS AMIGOS',
+        frontSituation: [
+          'Você e seus amigos planejaram uma viagem de um dia no domingo.',
+          'O grupo precisa decidir o horário de saída, o transporte, o local de encontro e o que cada pessoa deverá levar.',
+          'Um dos amigos ainda não confirmou se poderá participar.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como organizaria os detalhes da viagem para evitar confusões?',
+          '2. O que faria se o amigo não confirmasse a participação até o dia anterior?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar planejamento coletivo, alinhamento de informações e plano alternativo.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Definiria horário, local de encontro, transporte, custos e divisão das responsabilidades, compartilhando as informações com todos.',
+              '2. Confirmaria se ele participará antes de fechar os detalhes que dependem do número de pessoas, mantendo um planejamento alternativo caso não vá.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 17 — Resolução de Imprevisto (#23)
+      {
+        num: 17,
+        type: 'card',
+        headerTitle: 'CASA 17 — RESOLUÇÃO DE IMPREVISTO',
+        category: 'Resolução de Imprevisto • Planejamento Geral',
+        cardName: 'O CELULAR QUE PAROU DE FUNCIONAR',
+        frontSituation: [
+          'Você utiliza o celular para estudar, consultar compromissos, conversar com amigos e acessar aplicativos importantes.',
+          'Hoje, o aparelho parou de funcionar e você não sabe quando conseguirá consertá-lo.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como reorganizaria sua rotina para continuar cumprindo os compromissos sem depender do celular?',
+          '2. Quais alternativas poderia utilizar temporariamente?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver flexibilidade cognitiva e estratégias analógicas/alternativas diante da perda temporária de tecnologia.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Anotaria os compromissos em papel, organizaria os horários e buscaria outras formas de acessar materiais importantes.',
+              '2. Poderia utilizar um computador, agenda física, relógio despertador e telefone de um familiar quando necessário.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 18 — Sequenciamento de Tarefas (#5)
+      {
+        num: 18,
+        type: 'card',
+        headerTitle: 'CASA 18 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'PREPARANDO UMA FESTA EM CASA',
+        frontSituation: [
+          'Você vai receber alguns amigos no sábado à noite e ficou responsável pela organização.',
+          'As tarefas são:\n• Preparar os alimentos.\n• Fazer uma lista de compras.\n• Receber os convidados.\n• Definir o cardápio.\n• Limpar a casa.\n• Comprar os ingredientes.\n• Organizar as bebidas.\n• Arrumar a mesa.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Organize as atividades em uma sequência lógica.',
+          '2. Quais atividades você poderia deixar prontas no dia anterior para evitar correria?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver planejamento de eventos, sequenciamento lógico e antecipação de etapas.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Definir o cardápio.',
+              '2. Fazer a lista de compras.',
+              '3. Comprar os ingredientes.',
+              '4. Limpar a casa.',
+              '5. Organizar as bebidas.',
+              '6. Preparar os alimentos.',
+              '7. Arrumar a mesa.',
+              '8. Receber os convidados.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'Poderia definir o cardápio, fazer as compras, limpar a casa e organizar as bebidas no dia anterior. Alguns alimentos também podem ser preparados antecipadamente, dependendo da receita.' }
+        ]
+      },
+
+      // CASA 19 — Pedido de Ajuda (#13)
+      {
+        num: 19,
+        type: 'card',
+        headerTitle: 'CASA 19 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'UM CONFLITO ENTRE AMIGOS',
+        frontSituation: [
+          'Você combinou de fazer um trabalho com um amigo, mas ele não está cumprindo a parte que ficou responsável por realizar.',
+          'A entrega está próxima e você não quer fazer todo o trabalho sozinho.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como conversaria com seu amigo para tentar resolver a situação?',
+          '2. Se a conversa não resolver o problema, a quem poderia pedir ajuda?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver comunicação assertiva e mediação escolar diante de impasses em grupo.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Conversaria diretamente, explicando o problema sem agressividade: "Estamos perto do prazo e sua parte ainda não foi concluída. Podemos combinar quando você vai terminar?"',
+              '2. Poderia procurar o professor para explicar a situação e pedir orientação sobre como reorganizar o trabalho.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 20 — Planejamento Geral (#22)
+      {
+        num: 20,
+        type: 'card',
+        headerTitle: 'CASA 20 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'O DIA DEPOIS DE UMA NOITE MAL DORMIDA',
+        frontSituation: [
+          'Você dormiu muito tarde e acordou cansado.',
+          'Hoje precisa ir à escola, entregar uma atividade e participar de um treino de futebol à tarde.',
+          'Percebe que está com dificuldade para se concentrar.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como adaptaria sua rotina para conseguir cumprir as atividades mais importantes?',
+          '2. O que poderia mudar na noite seguinte para evitar repetir essa situação?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar autorregulação, manejo de energia/cansaço e higiene do sono.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Priorizaria a escola e a entrega da atividade, avaliaria como está se sentindo antes de participar do treino e reservaria tempo para descansar.',
+              '2. Estabeleceria um horário para encerrar o uso do celular e começar a rotina de sono mais cedo.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 21 — Sequenciamento de Tarefas (#6)
+      {
+        num: 21,
+        type: 'card',
+        headerTitle: 'CASA 21 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'ORGANIZANDO O MATERIAL ESCOLAR',
+        frontSituation: [
+          'Amanhã você terá aulas de Matemática, Português, História e Ciências.',
+          'Sua mochila está bagunçada e você precisa organizar tudo antes de dormir.',
+          'As tarefas são:\n• Colocar os materiais na mochila.\n• Separar os cadernos.\n• Consultar o horário das aulas.\n• Conferir os deveres.\n• Separar os livros.\n• Organizar o uniforme.\n• Conferir se a mochila está completa.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Qual sequência você seguiria para preparar tudo?',
+          '2. Por que consultar o horário das aulas deve ser uma das primeiras etapas?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver rotina noturna de preparação escolar e prevenção de esquecimentos.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Consultar o horário das aulas.',
+              '2. Separar os livros.',
+              '3. Separar os cadernos.',
+              '4. Conferir os deveres.',
+              '5. Colocar os materiais na mochila.',
+              '6. Conferir se a mochila está completa.',
+              '7. Organizar o uniforme.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'Porque é necessário saber quais materiais serão utilizados no dia seguinte para não levar coisas desnecessárias nem esquecer algum item.' }
+        ]
+      },
+
+      // CASA 22 — Resolução de Imprevisto (#24)
+      {
+        num: 22,
+        type: 'card',
+        headerTitle: 'CASA 22 — RESOLUÇÃO DE IMPREVISTO',
+        category: 'Resolução de Imprevisto • Planejamento Geral',
+        cardName: 'O PEDIDO INESPERADO',
+        frontSituation: [
+          'Você está estudando para uma prova quando sua mãe pede que você vá ao supermercado comprar alguns produtos.',
+          'Você ainda não terminou de estudar e precisa sair de casa em aproximadamente 20 minutos.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como organizaria as duas responsabilidades?',
+          '2. O que poderia conversar com sua mãe para encontrar uma solução adequada?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar retomada de tarefas após interrupções e negociação familiar.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Poderia interromper os estudos em um ponto adequado, anotar onde parou, realizar a compra e depois retomar a atividade.',
+              '2. Poderia explicar quanto tempo ainda precisa estudar e combinar se a compra pode ser feita depois ou se outro familiar pode ajudar.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 23 — Pedido de Ajuda (#14)
+      {
+        num: 23,
+        type: 'card',
+        headerTitle: 'CASA 23 — PEDIDO DE AJUDA',
+        category: 'Pedindo Ajuda e Identificando a Quem Recorrer',
+        cardName: 'SENTINDO-SE PERDIDO EM UM LOCAL NOVO',
+        frontSituation: [
+          'Você foi a um shopping que nunca tinha visitado e precisa encontrar a saída para chegar ao ponto de ônibus.',
+          'Já caminhou por vários corredores, mas está cada vez mais confuso.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que faria para encontrar a saída sem continuar andando aleatoriamente?',
+          '2. A quem pediria ajuda?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver orientação espacial, consulta a sinalizações e solicitação segura de informações.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Procuraria placas de orientação, mapas do shopping ou verificaria sua localização em um aplicativo.',
+              '2. Poderia pedir ajuda a um segurança, funcionário ou atendente do estabelecimento.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 24 — Planejamento Geral (#25)
+      {
+        num: 24,
+        type: 'card',
+        headerTitle: 'CASA 24 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'O PRIMEIRO DIA EM UM CURSO NOVO',
+        frontSituation: [
+          'Você começará um curso em um local desconhecido.',
+          'As aulas começam às 18h30, e você não sabe exatamente quanto tempo demora para chegar.',
+          'Também precisa organizar os materiais e separar o dinheiro do transporte.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. O que faria antes do primeiro dia para chegar preparado?',
+          '2. Como poderia evitar atrasos mesmo sem conhecer bem o trajeto?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar antecipação de deslocamento, margem de segurança e preparação prévia.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Pesquisaria o endereço, verificaria o transporte, organizaria os materiais e separaria o dinheiro necessário.',
+              '2. Poderia sair com antecedência, considerar possíveis atrasos e conferir o trajeto antes de sair.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 25 — Sequenciamento de Tarefas (#7)
+      {
+        num: 25,
+        type: 'card',
+        headerTitle: 'CASA 25 — SEQUENCIAMENTO DE TAREFAS',
+        category: 'Sequenciamento de Tarefas',
+        cardName: 'LIMPEZA COMPLETA DO QUARTO',
+        frontSituation: [
+          'Você decidiu fazer uma limpeza completa no seu quarto.',
+          'As tarefas são:\n• Passar pano no chão.\n• Retirar o lixo.\n• Guardar os objetos fora do lugar.\n• Trocar os lençóis.\n• Varrer o chão.\n• Recolher as roupas espalhadas.\n• Tirar o pó dos móveis.\n• Organizar a cama.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Organize as atividades na ordem que considera mais eficiente.',
+          '2. Por que não seria adequado passar pano no chão antes de tirar o pó dos móveis e varrer?'
+        ],
+        backTitle: 'VERSO — SEQUENCIAMENTO CORRETO',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Desenvolver lógica espacial ("de cima para baixo", organização antes da higienização) na limpeza doméstica.' },
+          {
+            heading: '1. Sequenciamento Correto',
+            list: [
+              '1. Retirar o lixo.',
+              '2. Recolher as roupas espalhadas.',
+              '3. Guardar os objetos fora do lugar.',
+              '4. Trocar os lençóis.',
+              '5. Tirar o pó dos móveis.',
+              '6. Organizar a cama.',
+              '7. Varrer o chão.',
+              '8. Passar pano.'
+            ]
+          },
+          { heading: '2. Resposta', text: 'Porque a poeira e a sujeira poderiam cair novamente no chão, fazendo com que fosse necessário limpar duas vezes.' }
+        ]
+      },
+
+      // CASA 26 — Resolução de Imprevisto (#26)
+      {
+        num: 26,
+        type: 'card',
+        headerTitle: 'CASA 26 — RESOLUÇÃO DE IMPREVISTO',
+        category: 'Resolução de Imprevisto • Planejamento Geral',
+        cardName: 'A ATIVIDADE QUE DEMORA MAIS DO QUE O ESPERADO',
+        frontSituation: [
+          'Você planejou fazer uma atividade escolar em uma hora, mas percebeu que ela está demorando muito mais do que imaginava.',
+          'Ainda precisa estudar para outra matéria e organizar o material do dia seguinte.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como decidiria se deve continuar na atividade ou passar para outra tarefa?',
+          '2. O que poderia fazer para melhorar suas estimativas de tempo nos próximos planejamentos?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Trabalhar monitoramento temporal em tempo real e calibração de estimativas futuras.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Avaliaria o prazo de entrega, o quanto falta para terminar e a importância das outras tarefas. Poderia fazer uma pausa ou estabelecer um novo limite de tempo.',
+              '2. Poderia observar quanto tempo costuma levar para realizar atividades semelhantes e considerar uma margem para imprevistos.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 27 — Planejamento Geral (#27)
+      {
+        num: 27,
+        type: 'card',
+        headerTitle: 'CASA 27 — PLANEJAMENTO GERAL',
+        category: 'Planejamento Geral',
+        cardName: 'O FINAL DE SEMANA PRODUTIVO',
+        frontSituation: [
+          'Você quer aproveitar o sábado para descansar, mas também precisa:\n• Fazer compras.\n• Lavar roupas.\n• Estudar para uma prova.\n• Organizar o quarto.\n• Visitar um familiar.\n• Ter tempo para lazer.',
+          'Você não quer passar o sábado inteiro realizando obrigações.'
+        ],
+        frontMissionTitle: 'SUA MISSÃO',
+        frontQuestions: [
+          '1. Como organizaria seu sábado para cumprir as responsabilidades e ainda ter tempo livre?',
+          '2. Se uma atividade demorasse mais do que o previsto, como adaptaria o restante do planejamento?'
+        ],
+        backTitle: 'VERSO — RESPOSTAS',
+        backBlocks: [
+          { heading: 'Objetivo', text: 'Integrar distribuição equilibrada de tarefas, lazer e flexibilidade diante de atrasos.' },
+          {
+            heading: 'Respostas',
+            list: [
+              '1. Distribuiria as tarefas entre manhã e tarde, considerando horários fixos, prazos e deslocamentos, deixando um período reservado para lazer.',
+              '2. Reavaliaria as prioridades e ajustaria as atividades menos urgentes, evitando comprometer os compromissos que possuem horário definido.'
+            ]
+          }
+        ]
+      },
+
+      // CASA 28 — Conquista e Encerramento
+      {
+        num: 28,
+        type: 'ending',
+        headerTitle: 'CASA 28 — CONQUISTA E ENCERRAMENTO',
+        category: 'Encerramento da Jornada',
+        cardName: 'MISSÃO AUTONOMIA CONCLUÍDA',
+        frontSituation: [
+          'Parabéns por percorrer as 28 casas do tabuleiro físico e enfrentar os desafios intercalados de sequenciamento, pedidos de ajuda, planejamento geral e resolução de imprevistos!'
+        ],
+        closingQuote: 'AUTONOMIA NÃO É FAZER TUDO SOZINHA. É APRENDER A PLANEJAR, DECIDIR, PEDIR AJUDA E REORGANIZAR O CAMINHO QUANDO NECESSÁRIO.',
+        backTitle: 'VERSO — SÍNTESE FINAL DA SESSÃO',
+        backBlocks: [
+          { heading: 'Fechamento Terapêutico', text: 'Utilize o botão "Relatório" no topo da tela para revisar o histórico completo da partida, registrar a síntese qualitativa e exportar o PDF da sessão.' }
+        ]
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 3. CLINICAL OBSERVATION INDICATORS
+    // -------------------------------------------------------------------------
+    const CLINICAL_INDICATORS = [
+      'Identifica a ordem lógica e as etapas de uma tarefa (sequenciamento)',
+      'Reconhece quando precisa de auxílio e a quem recorrer',
+      'Formula pedidos de ajuda claros e objetivos',
+      'Estima o tempo de forma realista e inclui margens de segurança',
+      'Estabelece prioridades entre obrigações, prazos e lazer',
+      'Antecipa consequências financeiras e práticas',
+      'Demonstra flexibilidade diante de imprevistos e mudanças de plano',
+      'Comunica e negocia quando há conflito de horários ou responsabilidades',
+      'Reconhece e utiliza recursos disponíveis (saldo, reserva, inventário)'
+    ];
+
+    const OBSERVATION_OPTIONS = [
+      'Não observado ainda',
+      'Realizou de forma independente',
+      'Realizou com pista / mediação',
+      'Apresentou estratégia alternativa',
+      'Em desenvolvimento nesta situação'
+    ];
+
+    // -------------------------------------------------------------------------
+    // 4. CENTRAL GAME STATE
+    // -------------------------------------------------------------------------
+    const STORAGE_KEY = 'missao_autonomia_v3_interleaved';
+
+    function createPlayer(id, name, colorName, dotClass) {
+      return {
+        id,
+        name,
+        colorName,
+        dotClass,
+        position: 1,
+        availableCoins: 100,
+        savedCoins: 0,
+        totalEarned: 0,
+        totalSpent: 0,
+        inventory: [],
+        history: [
+          { time: 'Início', text: `${name} iniciou a partida na Casa 1 com 100 moedas.` }
+        ]
+      };
+    }
+
+    function createDefaultState() {
+      return {
+        activePlayerIndex: 0,
+        players: [
+          createPlayer('p1', 'Peça Vermelha', 'Vermelho', 'bg-rose-500'),
+          createPlayer('p2', 'Peça Amarela', 'Amarelo', 'bg-amber-400'),
+          createPlayer('p3', 'Peça Verde', 'Verde', 'bg-emerald-500')
+        ],
+        selectedSpaceNum: 1,
+        isCardFlipped: false,
+        lastDiceRoll: null,
+        timer: {
+          remainingSeconds: 90 * 60,
+          elapsedSeconds: 0,
+          isRunning: false
+        },
+        clinical: {
+          psychologistName: '',
+          psychologistCRP: '',
+          observations: {},
+          privateNotes: '',
+          qualitativeSynthesis: ''
         }
+      };
+    }
 
-        function playVictorySound() {
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((freq, idx) => {
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'triangle';
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + idx * 0.09);
-                gain.gain.setValueAtTime(0.2, audioCtx.currentTime + idx * 0.09);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + 0.35);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start(audioCtx.currentTime + idx * 0.09);
-                osc.stop(audioCtx.currentTime + idx * 0.09 + 0.35);
-            });
+    let GameState = loadState();
+    let timerInterval = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.players) && parsed.players.length === 3) {
+            return parsed;
+          }
         }
+      } catch (e) {
+        console.error(e);
+      }
+      return createDefaultState();
+    }
 
-        // --- 2. DESENHAR A ROLETA (28 SETORES) ---
-        function drawWheel() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(GameState));
+      } catch (e) {
+        console.error(e);
+      }
+    }
 
-            for (let i = 0; i < totalSlices; i++) {
-                const item = QUESTIONS_DATA[i];
-                const angle = currentRotation + i * sliceAngle;
+    function getActivePlayer() {
+      return GameState.players[GameState.activePlayerIndex];
+    }
 
-                // Desenhar fatia
-                ctx.beginPath();
-                ctx.moveTo(centerX, centerY);
-                ctx.arc(centerX, centerY, radius, angle, angle + sliceAngle);
-                ctx.closePath();
+    function addLog(player, text) {
+      const mins = Math.floor(GameState.timer.elapsedSeconds / 60);
+      const stamp = `${String(mins).padStart(2, '0')}m`;
+      player.history.unshift({ time: stamp, text });
+    }
 
-                ctx.fillStyle = item.color;
-                ctx.fill();
+    // -------------------------------------------------------------------------
+    // 5. TOAST & DIALOG HELPERS
+    // -------------------------------------------------------------------------
+    function showToast(msg, variant = 'royal') {
+      const container = document.getElementById('toast-container');
+      const styles = {
+        royal: 'bg-[#102B50] text-white border-[#3B91E5]',
+        vibrant: 'bg-[#2878CE] text-white border-[#DCEEFF]',
+        warning: 'bg-amber-600 text-white border-amber-300'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-lg text-xs font-bold transition-all duration-300 ${styles[variant] || styles.royal}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3400);
+    }
 
-                ctx.lineWidth = 1.5;
-                ctx.strokeStyle = '#FFFFFF';
-                ctx.stroke();
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      document.getElementById('confirm-yes-btn').onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      const m = document.getElementById('modal-confirm');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
 
-                // Desenhar texto/ícone/número na fatia
-                ctx.save();
-                ctx.translate(centerX, centerY);
-                ctx.rotate(angle + sliceAngle / 2);
-                ctx.textAlign = 'right';
-                ctx.fillStyle = '#FFFFFF';
-                ctx.font = item.isChallenge ? 'bold 14px Fredoka, sans-serif' : 'bold 13px Fredoka, sans-serif';
-                ctx.shadowColor = 'rgba(0,0,0,0.3)';
-                ctx.shadowBlur = 3;
-                
-                const label = item.isChallenge ? `⭐ ${item.id}` : `${item.id}`;
-                ctx.fillText(label, radius - 15, 4);
-                ctx.restore();
-            }
+    function closeModal(id) {
+      const m = document.getElementById(id);
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
 
-            // Anel exterior decorativo
-            ctx.beginPath();
-            ctx.arc(centerX, centerY, radius, 0, 2 * Math.PI);
-            ctx.lineWidth = 6;
-            ctx.strokeStyle = '#FFFFFF';
-            ctx.stroke();
+    // -------------------------------------------------------------------------
+    // 6. GAME FLOW: PLAYER SWITCH, DICE (1-5), SPACE SELECTION & CARD FLIP
+    // -------------------------------------------------------------------------
+    function switchPlayer(idx) {
+      GameState.activePlayerIndex = idx;
+      const p = getActivePlayer();
+      GameState.selectedSpaceNum = p.position;
+      GameState.isCardFlipped = false;
+      saveState();
+      renderAll();
+      showToast(`Jogador selecionado: ${p.name}`, 'royal');
+    }
+
+    function rollDigitalDice() {
+      const player = getActivePlayer();
+      const roll = Math.floor(Math.random() * 5) + 1;
+      GameState.lastDiceRoll = roll;
+      const suggestedTarget = Math.min(28, player.position + roll);
+
+      const box = document.getElementById('dice-result-box');
+      box.classList.remove('dice-pop');
+      void box.offsetWidth;
+      box.textContent = roll;
+      box.classList.add('dice-pop');
+
+      document.getElementById('dice-suggestion-text').textContent = `Ir para Casa ${suggestedTarget}`;
+      addLog(player, `Lançou o dado e tirou ${roll} (Casa atual: ${player.position} → destino sugerido: Casa ${suggestedTarget}).`);
+      saveState();
+      renderHistory();
+      showToast(`Dado sorteado: ${roll}! Movimente a peça no tabuleiro físico até a Casa ${suggestedTarget} e selecione-a.`, 'vibrant');
+    }
+
+    function selectPhysicalSpace(spaceNumStr) {
+      const num = Math.max(1, Math.min(28, parseInt(spaceNumStr, 10) || 1));
+      const player = getActivePlayer();
+      player.position = num;
+      GameState.selectedSpaceNum = num;
+      GameState.isCardFlipped = false;
+
+      const space = SPACES_28[num - 1];
+      addLog(player, `Parou na Casa ${num}: ${space.cardName} (${space.category}).`);
+
+      saveState();
+      renderAll();
+    }
+
+    function openSpaceCurrentCard() {
+      const val = document.getElementById('space-select-dropdown').value;
+      selectPhysicalSpace(val);
+    }
+
+    function toggleCardSide() {
+      GameState.isCardFlipped = !GameState.isCardFlipped;
+      saveState();
+      renderCard();
+    }
+
+    function registerRoundOutcome(type, coinDelta) {
+      const player = getActivePlayer();
+      const space = SPACES_28[GameState.selectedSpaceNum - 1];
+
+      if (coinDelta > 0) {
+        player.availableCoins += coinDelta;
+        player.totalEarned += coinDelta;
+      }
+
+      const labelMap = {
+        autonomia: `Concluiu "${space.cardName}" com autonomia (+${coinDelta} moedas).`,
+        apoio: `Concluiu "${space.cardName}" com apoio/mediação (+${coinDelta} moedas).`,
+        neutro: `Concluiu discussão de "${space.cardName}" sem alteração de saldo.`
+      };
+
+      addLog(player, labelMap[type] || labelMap.neutro);
+      saveState();
+      renderAll();
+      showToast('Resultado da rodada registrado! Selecione o próximo jogador ou lance o dado.', 'vibrant');
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. STORE & WALLET OPERATIONS
+    // -------------------------------------------------------------------------
+    function toggleMiniStore() {
+      const panel = document.getElementById('mini-store-panel');
+      panel.classList.toggle('hidden');
+      renderMiniStore();
+    }
+
+    function renderMiniStore() {
+      const player = getActivePlayer();
+      const list = document.getElementById('mini-store-list');
+      list.innerHTML = STORE_PRODUCTS.map(prod => {
+        const canBuy = player.availableCoins >= prod.price;
+        return `
+          <div class="p-2 rounded-xl border border-[#DCEEFF] bg-[#F1F7FD]/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#102B50] truncate">${prod.name}</div>
+              <div class="text-[10px] font-semibold text-[#2878CE]">${prod.price} moedas</div>
+            </div>
+            <button onclick="buyStoreProduct('${prod.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0 transition ${canBuy ? 'bg-[#2878CE] hover:bg-[#173B65] text-white' : 'bg-white text-[#71849B] border border-[#DCEEFF]'}">
+              Comprar
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function buyStoreProduct(prodId) {
+      const player = getActivePlayer();
+      const prod = STORE_PRODUCTS.find(p => p.id === prodId);
+      if (!prod) return;
+
+      if (player.availableCoins < prod.price) {
+        showToast(`Saldo disponível insuficiente (${player.availableCoins} moedas) para comprar ${prod.name} (${prod.price} moedas).`, 'warning');
+        return;
+      }
+
+      player.availableCoins -= prod.price;
+      player.totalSpent += prod.price;
+      player.inventory.push({ id: prod.id, name: prod.name, price: prod.price, icon: prod.icon });
+      addLog(player, `[Loja] Comprou "${prod.name}" por ${prod.price} moedas. Saldo restante: ${player.availableCoins} moedas.`);
+
+      saveState();
+      renderAll();
+      renderMiniStore();
+      showToast(`${prod.name} adicionado ao inventário!`, 'vibrant');
+    }
+
+    function transferMoney(mode) {
+      const amount = parseInt(document.getElementById('transfer-amount').value, 10);
+      if (!amount || amount <= 0) {
+        showToast('Informe um valor válido.', 'warning');
+        return;
+      }
+      const player = getActivePlayer();
+      if (mode === 'save') {
+        if (player.availableCoins < amount) {
+          showToast('Saldo disponível insuficiente para guardar.', 'warning');
+          return;
         }
-
-        // --- 3. LÓGICA DE GIRO DE EXATAMENTE 5 SEGUNDOS ---
-        function spinWheel() {
-            if (isSpinning) return;
-
-            // Verificar se restam perguntas
-            if (availableQuestions.length === 0) {
-                if (confirm("Todas as 28 opções (perguntas e desafios) já foram sorteadas! Deseja reiniciar uma nova rodada agora?")) {
-                    resetQuestions();
-                }
-                return;
-            }
-
-            isSpinning = true;
-            document.getElementById('spinBtn').disabled = true;
-            document.getElementById('spinBtn').classList.add('opacity-50', 'cursor-not-allowed');
-
-            // Selecionar pergunta/desafio aleatório entre as opções disponíveis sem repetição
-            const selectedIndex = Math.floor(Math.random() * availableQuestions.length);
-            const selectedQuestion = availableQuestions[selectedIndex];
-            
-            // Encontrar o índice da fatia na roleta (0 a 27)
-            const targetSliceIndex = QUESTIONS_DATA.findIndex(q => q.id === selectedQuestion.id);
-
-            // Calcular o ângulo exato para que a fatia sorteada pare sob o ponteiro topo (-90 graus ou 3*PI/2)
-            const targetSliceCenterAngle = targetSliceIndex * sliceAngle + (sliceAngle / 2);
-            const pointerAngle = (3 * Math.PI) / 2; // -90 graus (topo)
-
-            const fullRotations = 8;
-            
-            const currentMod = currentRotation % (2 * Math.PI);
-            let targetRotation = currentRotation + (fullRotations * 2 * Math.PI) + (pointerAngle - targetSliceCenterAngle - currentMod);
-            
-            while (targetRotation <= currentRotation + (fullRotations * 2 * Math.PI)) {
-                targetRotation += 2 * Math.PI;
-            }
-
-            const duration = 5000; // Exatamente 5000ms = 5 segundos
-            const startTime = performance.now();
-            const startRotation = currentRotation;
-            const totalDeltaRotation = targetRotation - startRotation;
-
-            let lastSliceSoundIndex = -1;
-
-            // Função Easing Cubic-Bezier (Desaceleração suave)
-            function easeOutCubic(t) {
-                return 1 - Math.pow(1 - t, 3);
-            }
-
-            function animate(currentTime) {
-                const elapsed = currentTime - startTime;
-                const progress = Math.min(elapsed / duration, 1);
-                const easeProgress = easeOutCubic(progress);
-
-                currentRotation = startRotation + totalDeltaRotation * easeProgress;
-                drawWheel();
-
-                // Efeito sonoro a cada fatia cruzada
-                const normalizedAngle = (currentRotation % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI);
-                const currentSliceUnderPointer = Math.floor(((3 * Math.PI / 2 - normalizedAngle + 2 * Math.PI) % (2 * Math.PI)) / sliceAngle);
-                
-                if (currentSliceUnderPointer !== lastSliceSoundIndex) {
-                    playTickSound();
-                    lastSliceSoundIndex = currentSliceUnderPointer;
-                }
-
-                if (progress < 1) {
-                    requestAnimationFrame(animate);
-                } else {
-                    // Final do Giro
-                    isSpinning = false;
-                    document.getElementById('spinBtn').disabled = false;
-                    document.getElementById('spinBtn').classList.remove('opacity-50', 'cursor-not-allowed');
-
-                    // Remover item sorteado do histórico de disponíveis
-                    availableQuestions.splice(selectedIndex, 1);
-                    drawnHistory.push(selectedQuestion);
-
-                    // Atualizar Contador
-                    updateCounter();
-
-                    // Disparar Confetti & Som de Vitória
-                    playVictorySound();
-                    triggerConfetti();
-
-                    // Abrir Modal com Pergunta/Desafio
-                    showModal(selectedQuestion);
-                }
-            }
-
-            requestAnimationFrame(animate);
+        player.availableCoins -= amount;
+        player.savedCoins += amount;
+        addLog(player, `Guardou ${amount} moedas na Reserva.`);
+        showToast(`${amount} moedas guardadas!`, 'vibrant');
+      } else {
+        if (player.savedCoins < amount) {
+          showToast('Reserva insuficiente para resgate.', 'warning');
+          return;
         }
+        player.savedCoins -= amount;
+        player.availableCoins += amount;
+        addLog(player, `Resgatou ${amount} moedas da Reserva.`);
+        showToast(`${amount} moedas resgatadas!`, 'royal');
+      }
+      saveState();
+      renderAll();
+    }
 
-        // --- 4. EXIBIR MODAL DE RESULTADO ---
-        function showModal(item) {
-            const modal = document.getElementById('resultModal');
-            const modalContent = document.getElementById('modalContent');
-            const badge = document.getElementById('modalCategoryBadge');
-            const name = document.getElementById('modalCategoryName');
-            const icon = document.getElementById('modalCategoryIcon');
-            const avatarBg = document.getElementById('modalAvatarBg');
-            const avatarIcon = document.getElementById('modalAvatarIcon');
-            const qType = document.getElementById('modalQuestionType');
-            const qNum = document.getElementById('modalQuestionNum');
-            const qText = document.getElementById('modalQuestionText');
+    // -------------------------------------------------------------------------
+    // 8. 90-MINUTE SESSION TIMER
+    // -------------------------------------------------------------------------
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
 
-            // Preencher Dados
-            name.textContent = item.categoryName;
-            qType.textContent = item.isChallenge ? 'Desafio Divertido' : 'Pergunta';
-            qNum.textContent = item.id;
-            qText.textContent = item.question;
+    function renderTimer() {
+      document.getElementById('session-timer-display').textContent = formatTime(GameState.timer.remainingSeconds);
+      const elapsedMins = Math.floor(GameState.timer.elapsedSeconds / 60);
+      document.getElementById('session-elapsed-display').textContent = `Uso: ${String(elapsedMins).padStart(2, '0')}m`;
 
-            // Cores e Ícones dinâmicos
-            modalContent.style.borderColor = item.color;
-            badge.style.backgroundColor = item.lightBg;
-            badge.style.color = item.border;
-            icon.className = `fa-solid ${item.icon}`;
+      const btn = document.getElementById('btn-timer-toggle');
+      btn.innerHTML = GameState.timer.isRunning
+        ? `<i data-lucide="pause" class="w-3.5 h-3.5"></i>`
+        : `<i data-lucide="play" class="w-3.5 h-3.5"></i>`;
+      lucide.createIcons();
+    }
 
-            avatarBg.style.backgroundColor = item.lightBg;
-            avatarBg.style.color = item.color;
-            avatarIcon.className = `fa-solid ${item.icon}`;
+    function toggleTimer() {
+      GameState.timer.isRunning = !GameState.timer.isRunning;
+      if (GameState.timer.isRunning) {
+        startTimerInterval();
+      } else {
+        clearInterval(timerInterval);
+      }
+      saveState();
+      renderTimer();
+    }
 
-            // Exibir
-            modal.classList.remove('hidden');
+    function startTimerInterval() {
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        if (!GameState.timer.isRunning) return;
+        if (GameState.timer.remainingSeconds > 0) {
+          GameState.timer.remainingSeconds--;
+          GameState.timer.elapsedSeconds++;
+          renderTimer();
+          if (GameState.timer.elapsedSeconds % 15 === 0) saveState();
+        } else {
+          GameState.timer.isRunning = false;
+          clearInterval(timerInterval);
+          renderTimer();
         }
+      }, 1000);
+    }
 
-        function closeModalOnly() {
-            document.getElementById('resultModal').classList.add('hidden');
+    function confirmResetTimer() {
+      openConfirmModal('Reiniciar Cronômetro', 'Voltar o cronômetro da sessão para 90:00?', () => {
+        GameState.timer.isRunning = false;
+        clearInterval(timerInterval);
+        GameState.timer.remainingSeconds = 90 * 60;
+        GameState.timer.elapsedSeconds = 0;
+        saveState();
+        renderTimer();
+      });
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. PSYCHOLOGIST PANEL & REPORT PDF
+    // -------------------------------------------------------------------------
+    function togglePsychologistDrawer() {
+      const drawer = document.getElementById('psychologist-drawer');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      if (isClosed) {
+        renderPsychDrawer();
+        drawer.classList.remove('translate-x-full');
+      } else {
+        drawer.classList.add('translate-x-full');
+      }
+    }
+
+    function switchPsychTab(tab) {
+      ['obs', 'controls', 'session'].forEach(t => {
+        document.getElementById(`psych-content-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`ptab-${t}`);
+        if (t === tab) {
+          btn.classList.add('border-[#2878CE]', 'text-[#102B50]');
+          btn.classList.remove('border-transparent', 'text-[#71849B]');
+        } else {
+          btn.classList.remove('border-[#2878CE]', 'text-[#102B50]');
+          btn.classList.add('border-transparent', 'text-[#71849B]');
         }
+      });
+    }
 
-        function closeModalAndSpin() {
-            closeModalOnly();
-            setTimeout(() => {
-                spinWheel();
-            }, 300);
+    function renderPsychDrawer() {
+      const list = document.getElementById('clinical-indicators-list');
+      list.innerHTML = CLINICAL_INDICATORS.map((label, idx) => {
+        const cur = GameState.clinical.observations[idx] || 'Não observado ainda';
+        return `
+          <div class="p-2.5 rounded-xl border border-[#DCEEFF] bg-[#F1F7FD]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <span class="text-xs font-medium text-[#20344C]">${label}</span>
+            <select onchange="updateClinicalObs(${idx}, this.value)" class="shrink-0 p-1.5 text-xs font-bold border border-[#DCEEFF] rounded-lg bg-white text-[#102B50]">
+              ${OBSERVATION_OPTIONS.map(o => `<option value="${o}" ${o === cur ? 'selected' : ''}>${o}</option>`).join('')}
+            </select>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('psych-private-notes').value = GameState.clinical.privateNotes || '';
+      document.getElementById('psych-name-input').value = GameState.clinical.psychologistName || '';
+      document.getElementById('psych-crp-input').value = GameState.clinical.psychologistCRP || '';
+    }
+
+    function updateClinicalObs(idx, val) {
+      GameState.clinical.observations[idx] = val;
+      saveState();
+    }
+
+    function savePsychNotes() {
+      GameState.clinical.privateNotes = document.getElementById('psych-private-notes').value;
+      saveState();
+    }
+
+    function updatePsychInfo() {
+      GameState.clinical.psychologistName = document.getElementById('psych-name-input').value.trim();
+      GameState.clinical.psychologistCRP = document.getElementById('psych-crp-input').value.trim();
+      saveState();
+    }
+
+    function psychModifyCoins(sign) {
+      const amount = parseInt(document.getElementById('psych-coin-delta').value, 10) || 0;
+      const reason = document.getElementById('psych-coin-reason').value.trim() || 'Ajuste manual da psicóloga';
+      if (amount <= 0) return;
+
+      const player = getActivePlayer();
+      if (sign > 0) {
+        player.availableCoins += amount;
+        player.totalEarned += amount;
+        addLog(player, `[Ajuste Psicóloga] +${amount} moedas (${reason}).`);
+      } else {
+        player.availableCoins = Math.max(0, player.availableCoins - amount);
+        player.totalSpent += amount;
+        addLog(player, `[Ajuste Psicóloga] -${amount} moedas (${reason}).`);
+      }
+      saveState();
+      renderAll();
+      showToast('Saldo atualizado.', 'vibrant');
+    }
+
+    function exportSessionJSON() {
+      const blob = new Blob([JSON.stringify(GameState, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Missao_Autonomia_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importSessionJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && parsed.players) {
+            GameState = parsed;
+            saveState();
+            renderAll();
+            renderPsychDrawer();
+            showToast('Sessão carregada com sucesso!', 'vibrant');
+          }
+        } catch (err) {
+          showToast('Arquivo inválido.', 'warning');
         }
+      };
+      reader.readAsText(file);
+    }
 
-        // --- 5. REINICIAR PERGUNTAS ---
-        function resetQuestions() {
-            if (isSpinning) return;
-            availableQuestions = [...QUESTIONS_DATA];
-            drawnHistory = [];
-            updateCounter();
-            alert("A roleta foi reiniciada! Todas as 28 casas (24 perguntas + 4 desafios) estão disponíveis novamente.");
-        }
+    function confirmFullReset() {
+      openConfirmModal('Reiniciar Partida', 'Apagar o progresso atual e reiniciar todos os jogadores na Casa 1 com 100 moedas?', () => {
+        clearInterval(timerInterval);
+        GameState = createDefaultState();
+        saveState();
+        renderAll();
+        renderPsychDrawer();
+        showToast('Partida reiniciada.', 'royal');
+      });
+    }
 
-        function updateCounter() {
-            const text = document.getElementById('counterText');
-            text.textContent = `Sorteadas: ${drawnHistory.length} / ${QUESTIONS_DATA.length}`;
-        }
+    function openFinalReportModal() {
+      const player = getActivePlayer();
+      const elapsedMins = Math.floor(GameState.timer.elapsedSeconds / 60);
 
-        // --- 6. EFEITO VISUAL DE CONFETI ---
-        function triggerConfetti() {
-            if (typeof confetti === 'function') {
-                confetti({
-                    particleCount: 90,
-                    spread: 80,
-                    origin: { y: 0.6 }
-                });
-            }
-        }
+      document.getElementById('report-summary-grid').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF]">
+          <span class="text-[10px] font-bold uppercase text-[#71849B] block">Tempo de Sessão</span>
+          <span class="text-lg font-extrabold text-[#102B50]">${elapsedMins} min</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF]">
+          <span class="text-[10px] font-bold uppercase text-[#71849B] block">Posição no Tabuleiro</span>
+          <span class="text-lg font-extrabold text-[#2878CE]">Casa ${player.position} / 28</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF]">
+          <span class="text-[10px] font-bold uppercase text-[#71849B] block">Saldo Disponível</span>
+          <span class="text-lg font-extrabold text-[#102B50]">${player.availableCoins} moedas</span>
+        </div>
+        <div class="p-3.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF]">
+          <span class="text-[10px] font-bold uppercase text-[#71849B] block">Reserva Guardada</span>
+          <span class="text-lg font-extrabold text-[#173B65]">${player.savedCoins} moedas</span>
+        </div>
+      `;
 
-        // --- 7. INICIALIZAÇÃO NA CARGA DA PÁGINA ---
-        window.onload = function() {
-            drawWheel();
-            updateCounter();
+      const itemsStr = player.inventory.length ? player.inventory.map(i => `${i.name} (${i.price}m)`).join(', ') : 'Nenhum item adquirido';
+      const obsList = CLINICAL_INDICATORS.map((lbl, idx) => ({ lbl, val: GameState.clinical.observations[idx] })).filter(o => o.val && o.val !== 'Não observado ainda');
+
+      document.getElementById('report-details-container').innerHTML = `
+        <div class="p-4 rounded-2xl border border-[#DCEEFF] bg-white space-y-2">
+          <h4 class="font-extrabold text-[#102B50]">Resumo Financeiro & Inventário (${player.name})</h4>
+          <p><strong>Moedas Iniciais:</strong> 100 | <strong>Ganhos:</strong> +${player.totalEarned} | <strong>Gastos:</strong> -${player.totalSpent}</p>
+          <p><strong>Objetos Adquiridos:</strong> ${itemsStr}</p>
+        </div>
+        <div class="p-4 rounded-2xl border border-[#DCEEFF] bg-white space-y-2">
+          <h4 class="font-extrabold text-[#102B50]">Observações Clínicas Registradas</h4>
+          ${obsList.length
+            ? `<ul class="list-disc pl-4 space-y-1">${obsList.map(o => `<li><strong>${o.lbl}:</strong> ${o.val}</li>`).join('')}</ul>`
+            : `<p class="text-[#71849B]">Nenhum indicador marcado nesta sessão.</p>`
+          }
+        </div>
+      `;
+
+      document.getElementById('report-qualitative-synthesis').value = GameState.clinical.qualitativeSynthesis || '';
+      const m = document.getElementById('modal-report');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function saveQualitativeSynthesis() {
+      GameState.clinical.qualitativeSynthesis = document.getElementById('report-qualitative-synthesis').value;
+      saveState();
+    }
+
+    function exportReportPDF() {
+      try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+        const player = getActivePlayer();
+        const elapsedMins = Math.floor(GameState.timer.elapsedSeconds / 60);
+        const dateStr = new Date().toLocaleDateString('pt-BR');
+
+        let y = 18;
+        const left = 16;
+        const maxWidth = 178;
+
+        const writeLine = (txt, size = 10, bold = false, rgb = [32, 52, 76]) => {
+          doc.setFont('helvetica', bold ? 'bold' : 'normal');
+          doc.setFontSize(size);
+          doc.setTextColor(...rgb);
+          const lines = doc.splitTextToSize(txt, maxWidth);
+          if (y + lines.length * (size * 0.45) > 280) {
+            doc.addPage();
+            y = 18;
+          }
+          doc.text(lines, left, y);
+          y += lines.length * (size * 0.45) + 2;
         };
 
-        window.addEventListener('resize', () => {
-            drawWheel();
-        });
-    </script>
+        writeLine('MISSÃO AUTONOMIA — RELATÓRIO DE SESSÃO', 14, true, [16, 43, 80]);
+        writeLine(`Data: ${dateStr} | Participante: ${player.name} | Tempo: ${elapsedMins} min`, 9.5, false, [113, 132, 155]);
+        if (GameState.clinical.psychologistName || GameState.clinical.psychologistCRP) {
+          writeLine(`Psicóloga: ${GameState.clinical.psychologistName} ${GameState.clinical.psychologistCRP ? `(${GameState.clinical.psychologistCRP})` : ''}`, 9.5, true, [23, 59, 101]);
+        }
+        y += 3;
+
+        writeLine('1. POSIÇÃO E RECURSOS', 11, true, [40, 120, 206]);
+        writeLine(`• Casa Atual: ${player.position} de 28`);
+        writeLine(`• Saldo Disponível: ${player.availableCoins} moedas | Reserva Guardada: ${player.savedCoins} moedas`);
+        writeLine(`• Ganhos: +${player.totalEarned} | Gastos: -${player.totalSpent}`);
+        const itemsStr = player.inventory.length ? player.inventory.map(i => i.name).join(', ') : 'Nenhum';
+        writeLine(`• Inventário: ${itemsStr}`);
+        y += 2;
+
+        writeLine('2. OBSERVAÇÃO CLÍNICA DESCRITIVA', 11, true, [40, 120, 206]);
+        const obsList = CLINICAL_INDICATORS.map((lbl, idx) => ({ lbl, val: GameState.clinical.observations[idx] })).filter(o => o.val && o.val !== 'Não observado ainda');
+        if (obsList.length) {
+          obsList.forEach(o => writeLine(`• ${o.lbl}: ${o.val}`, 9.5));
+        } else {
+          writeLine('• Sem registros específicos marcados.', 9.5);
+        }
+        y += 2;
+
+        writeLine('3. SÍNTESE QUALITATIVA', 11, true, [40, 120, 206]);
+        writeLine(GameState.clinical.qualitativeSynthesis || 'Não preenchida.', 10);
+
+        if (GameState.clinical.privateNotes) {
+          y += 2;
+          writeLine('4. ANOTAÇÕES COMPLEMENTARES', 11, true, [40, 120, 206]);
+          writeLine(GameState.clinical.privateNotes, 9.5);
+        }
+
+        doc.save(`Relatorio_Missao_Autonomia_${dateStr.replace(/\//g, '-')}.pdf`);
+        showToast('PDF exportado com sucesso!', 'vibrant');
+      } catch (e) {
+        showToast('Não foi possível gerar o PDF.', 'warning');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. RENDERING FUNCTIONS
+    // -------------------------------------------------------------------------
+    function renderPlayerSelector() {
+      const bar = document.getElementById('player-selector-bar');
+      bar.innerHTML = GameState.players.map((p, idx) => {
+        const active = idx === GameState.activePlayerIndex;
+        return `
+          <button onclick="switchPlayer(${idx})" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${active ? 'bg-white text-[#102B50] shadow-xs' : 'text-[#DCEEFF] hover:bg-[#2878CE]/30'}">
+            <span class="w-2.5 h-2.5 rounded-full ${p.dotClass}"></span>
+            <span>${p.colorName}</span>
+            <span class="text-[10px] font-mono opacity-75">C${p.position}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderSpaceSelectors() {
+      const player = getActivePlayer();
+      const dropdown = document.getElementById('space-select-dropdown');
+      dropdown.innerHTML = SPACES_28.map(s => `
+        <option value="${s.num}" ${s.num === GameState.selectedSpaceNum ? 'selected' : ''}>
+          Casa ${s.num} — ${s.cardName} (${s.category})
+        </option>
+      `).join('');
+
+      document.getElementById('current-pos-badge').textContent = `Atual: Casa ${player.position}`;
+
+      const quick = document.getElementById('quick-number-selector');
+      quick.innerHTML = SPACES_28.map(s => {
+        const isSelected = s.num === GameState.selectedSpaceNum;
+        return `
+          <button onclick="selectPhysicalSpace(${s.num})" class="py-1.5 rounded-lg text-xs font-extrabold transition ${isSelected ? 'bg-[#2878CE] text-white shadow-2xs' : 'bg-[#F1F7FD] hover:bg-[#DCEEFF] text-[#102B50]'}">
+            ${s.num}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderWalletAndInventory() {
+      const player = getActivePlayer();
+      document.getElementById('wallet-available').textContent = player.availableCoins;
+      document.getElementById('wallet-saved').textContent = player.savedCoins;
+
+      const invGrid = document.getElementById('inventory-grid');
+      document.getElementById('inventory-count').textContent = `${player.inventory.length} ${player.inventory.length === 1 ? 'item' : 'itens'}`;
+
+      if (player.inventory.length === 0) {
+        invGrid.innerHTML = `
+          <div class="col-span-full p-3.5 rounded-xl border border-dashed border-[#DCEEFF] bg-[#F1F7FD]/50 text-center text-xs text-[#71849B]">
+            Nenhum objeto adquirido ainda. Use a <strong>Loja de Recursos</strong> acima quando desejar.
+          </div>
+        `;
+      } else {
+        invGrid.innerHTML = player.inventory.map(item => `
+          <div class="p-2.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF] flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg bg-white text-[#2878CE] flex items-center justify-center shrink-0">
+              <i data-lucide="${item.icon || 'package'}" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-xs font-bold text-[#102B50] truncate">${item.name}</div>
+              <div class="text-[10px] text-[#71849B]">${item.price} moedas</div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderCard() {
+      const space = SPACES_28[GameState.selectedSpaceNum - 1];
+      const isFlipped = GameState.isCardFlipped;
+
+      const container = document.getElementById('card-container');
+      const ribbon = document.getElementById('card-ribbon');
+      const body = document.getElementById('card-body-area');
+      const footer = document.getElementById('card-footer-bar');
+      const flipBtn = document.getElementById('btn-flip-card');
+      const flipText = document.getElementById('btn-flip-text');
+
+      document.getElementById('card-space-badge').textContent = space.headerTitle;
+      document.getElementById('card-category-label').textContent = `Categoria: ${space.category}`;
+
+      flipBtn.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      if (!isFlipped) {
+        // FRONT SIDE (WHITE / LIGHT BLUE — NEVER SHOWS ANSWER KEY)
+        container.className = 'rounded-3xl shadow-md border-2 transition-all duration-300 overflow-hidden flex flex-col bg-white border-[#DCEEFF] text-[#20344C]';
+        ribbon.className = 'px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b bg-[#F1F7FD] border-[#DCEEFF]';
+        document.getElementById('card-category-label').className = 'text-xs sm:text-sm font-bold text-[#2878CE]';
+        flipBtn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-[#2878CE] hover:bg-[#173B65] text-white shadow-sm flex items-center gap-2 transition';
+        flipText.textContent = 'VIRAR CARTA — VER RESPOSTA';
+
+        if (space.type === 'ending') {
+          body.innerHTML = `
+            <div class="space-y-6 py-4 text-center">
+              <span class="inline-block px-3.5 py-1 rounded-full bg-[#DCEEFF] text-[#102B50] text-xs font-extrabold uppercase tracking-wider">
+                CASA 28 • CONQUISTA E ENCERRAMENTO
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-[#102B50]">${space.cardName}</h2>
+              <p class="text-sm text-[#20344C] max-w-2xl mx-auto leading-relaxed">${space.frontSituation[0]}</p>
+              <blockquote class="p-6 rounded-3xl bg-[#F1F7FD] border-2 border-[#2878CE] text-base sm:text-xl font-display font-extrabold text-[#102B50] max-w-3xl mx-auto leading-snug">
+                "${space.closingQuote}"
+              </blockquote>
+              <div class="pt-2">
+                <button onclick="openFinalReportModal()" class="px-6 py-3 rounded-2xl bg-[#2878CE] hover:bg-[#173B65] text-white text-sm font-extrabold shadow-md transition">
+                  Abrir Relatório Final da Sessão
+                </button>
+              </div>
+            </div>
+          `;
+        } else {
+          body.innerHTML = `
+            <div class="space-y-6">
+              <div>
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#2878CE]">FRENTE — SITUAÇÃO</span>
+                <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-[#102B50] mt-1">${space.cardName}</h2>
+              </div>
+
+              <div class="p-5 sm:p-6 rounded-2xl bg-[#F1F7FD] border border-[#DCEEFF] space-y-3 text-sm sm:text-[15px] text-[#20344C] leading-relaxed">
+                ${space.frontSituation.map(p => `<p class="whitespace-pre-line">${p}</p>`).join('')}
+              </div>
+
+              <div class="p-5 sm:p-6 rounded-2xl bg-white border-2 border-[#DCEEFF] space-y-3">
+                <div class="flex items-center gap-2 text-[#2878CE]">
+                  <i data-lucide="target" class="w-5 h-5"></i>
+                  <h3 class="text-base font-display font-extrabold uppercase tracking-wide">${space.frontMissionTitle || 'SUA MISSÃO'}</h3>
+                </div>
+                ${space.frontMissionIntro ? `<p class="text-sm font-semibold text-[#102B50]">${space.frontMissionIntro}</p>` : ''}
+                <ul class="space-y-2 text-sm text-[#20344C] font-medium">
+                  ${space.frontQuestions.map(q => `<li class="p-2.5 rounded-xl bg-[#F1F7FD]/70 border border-[#DCEEFF]/70">${q}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // BACK SIDE (NAVY BLUE #102B50 — REVEALED ONLY ON PSYCHOLOGIST CLICK)
+        container.className = 'rounded-3xl shadow-lg border-2 transition-all duration-300 overflow-hidden flex flex-col bg-[#102B50] border-[#3B91E5] text-white';
+        ribbon.className = 'px-6 py-4 flex flex-wrap items-center justify-between gap-3 border-b bg-[#173B65] border-[#2878CE]/50';
+        document.getElementById('card-category-label').className = 'text-xs sm:text-sm font-bold text-[#DCEEFF]';
+        flipBtn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-white hover:bg-[#DCEEFF] text-[#102B50] shadow-sm flex items-center gap-2 transition';
+        flipText.textContent = 'VOLTAR PARA A FRENTE DA CARTA';
+
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#3B91E5]">${space.backTitle || 'VERSO — RESPOSTAS'}</span>
+              <h2 class="text-2xl sm:text-3xl font-display font-extrabold text-white mt-1">${space.cardName}</h2>
+            </div>
+
+            <div class="space-y-3.5">
+              ${space.backBlocks.map(blk => `
+                <div class="p-4 sm:p-5 rounded-2xl bg-[#173B65] border border-[#2878CE]/40 space-y-2">
+                  <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#3B91E5]">${blk.heading}</h4>
+                  ${blk.text ? `<p class="text-sm text-[#DCEEFF] leading-relaxed">${blk.text}</p>` : ''}
+                  ${blk.list ? `
+                    <ul class="space-y-1.5 text-sm text-white">
+                      ${blk.list.map(item => `<li class="leading-relaxed">${/^\d+\./.test(item) ? item : '• ' + item}</li>`).join('')}
+                    </ul>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      lucide.createIcons();
+    }
+
+    function renderHistory() {
+      const player = getActivePlayer();
+      document.getElementById('history-count').textContent = `${player.history.length} registros`;
+      const log = document.getElementById('history-log');
+      log.innerHTML = player.history.map(h => `
+        <div class="p-2.5 rounded-xl bg-[#F1F7FD] border border-[#DCEEFF] flex items-start gap-2.5 text-xs">
+          <span class="px-2 py-0.5 rounded-md bg-[#102B50] text-white font-mono text-[10px] font-bold shrink-0">${h.time}</span>
+          <span class="text-[#20344C] leading-snug">${h.text}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderAll() {
+      renderPlayerSelector();
+      renderTimer();
+      renderSpaceSelectors();
+      renderWalletAndInventory();
+      renderCard();
+      renderHistory();
+      lucide.createIcons();
+    }
+
+    window.onload = function () {
+      renderAll();
+      if (GameState.timer.isRunning) {
+        startTimerInterval();
+      }
+    };
+  </script>
 </body>
 </html>
-<!-- ... existing code -->
